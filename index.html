@@ -216,7 +216,7 @@ async function loadEntries(){
  const allEntries=[];
  while(true){
   const {data,error}=await db.from('treasury_entries')
-   .select('document_no,entry_type,entry_date,currency_code,amount,payment_method,cheque_status,person_name,beneficiary,expense_category,description,project_id,invoice_no,is_void')
+   .select('document_no,entry_type,entry_date,currency_code,amount,payment_method,reference_no,cheque_status,person_name,beneficiary,expense_category,description,project_id,invoice_no,is_void')
    .order('document_no',{ascending:true})
    .range(offset,offset+pageSize-1);
   if(error){console.error('تعذر تحميل حركات الخزينة:',error);alert('تعذر تحميل سجل الخزينة بالكامل: '+error.message);return}
@@ -242,11 +242,66 @@ function tableRows(rows,allowVoid=false){
  return '<table><thead><tr><th>رقم المستند</th><th>التاريخ</th><th>النوع</th><th>البيان</th><th>العملة</th><th>المبلغ</th><th>الحالة</th><th class="no-print">الإجراء</th></tr></thead><tbody>'+rows.map(e=>{
   const pendingCheque=!e.is_void&&e.entry_type==='deposit'&&e.payment_method==='cheque'&&e.cheque_status==='pending';
   const state=e.is_void?'ملغاة':(pendingCheque?'صك قيد التحصيل':(e.payment_method==='cheque'&&e.cheque_status==='cleared'?'صك تم تحصيله':'معتمدة'));
-  let action=pendingCheque?'<button class="btn gold clear-cheque no-print" data-document="'+e.document_no+'">تأكيد تحصيل الصك</button>':'—';
-  if(allowVoid&&!e.is_void)action=(action==='—'?'':action+' ' )+'<button class="btn secondary void-entry no-print" data-document="'+e.document_no+'">إلغاء الحركة</button>';
+  let action='<button class="btn secondary print-voucher no-print" data-document="'+e.document_no+'">طباعة السند</button>';
+  if(pendingCheque)action+=' <button class="btn gold clear-cheque no-print" data-document="'+e.document_no+'">تأكيد تحصيل الصك</button>';
+  if(allowVoid&&!e.is_void)action+=' <button class="btn secondary void-entry no-print" data-document="'+e.document_no+'">إلغاء الحركة</button>';
   return '<tr><td>'+e.document_no+'</td><td>'+e.entry_date+'</td><td>'+(e.entry_type==='deposit'?'إيداع':'مصروف')+'</td><td>'+((e.person_name||e.beneficiary||'')+' · '+(e.description||''))+'</td><td>'+e.currency_code+'</td><td>'+money(e.amount)+'</td><td>'+state+'</td><td class="no-print">'+action+'</td></tr>';
  }).join('')+'</tbody></table>';
 }
+
+function escapeHtml(value){
+ return String(value??'—').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+}
+function arabicIntegerWords(value){
+ let n=Math.floor(Math.abs(Number(value)||0));if(n===0)return 'صفر';
+ const ones=['','واحد','اثنان','ثلاثة','أربعة','خمسة','ستة','سبعة','ثمانية','تسعة'];
+ const teens=['عشرة','أحد عشر','اثنا عشر','ثلاثة عشر','أربعة عشر','خمسة عشر','ستة عشر','سبعة عشر','ثمانية عشر','تسعة عشر'];
+ const tens=['','','عشرون','ثلاثون','أربعون','خمسون','ستون','سبعون','ثمانون','تسعون'];
+ const hundreds=['','مائة','مائتان','ثلاثمائة','أربعمائة','خمسمائة','ستمائة','سبعمائة','ثمانمائة','تسعمائة'];
+ function groupWords(x){
+  const h=Math.floor(x/100),r=x%100;let out=[];
+  if(h)out.push(hundreds[h]);
+  if(r>=3&&r<=9)out.unshift(ones[r]);else if(r===1)out.unshift('واحد');else if(r===2)out.unshift('اثنان');else if(r>=10&&r<=19)out.unshift(teens[r-10]);else if(r>=20){const u=r%10;if(u)out.unshift(ones[u]+' و');out.push(tens[Math.floor(r/10)])}
+  return out.join(' و').replace(/ و و/g,' و');
+ }
+ const scales=[{v:1000000,one:'مليون',two:'مليونان',many:'ملايين'},{v:1000,one:'ألف',two:'ألفان',many:'آلاف'},{v:1}];let parts=[];
+ for(const s of scales){const q=Math.floor(n/s.v);n%=s.v;if(!q)continue;if(s.v===1)parts.push(groupWords(q));else if(q===1)parts.push(s.one);else if(q===2)parts.push(s.two);else if(q<=10)parts.push(groupWords(q)+' '+s.many);else parts.push(groupWords(q)+' '+s.one)}
+ return parts.join(' و');
+}
+function amountInWords(amount,code){
+ const whole=Math.floor(Number(amount)||0),fraction=Math.round(((Number(amount)||0)-whole)*100);
+ const names={LYD:['دينار ليبي','درهم'],USD:['دولار أمريكي','سنت'],EUR:['يورو','سنت']};const unit=names[code]||[code,'جزء من العملة'];
+ return 'فقط '+arabicIntegerWords(whole)+' '+unit[0]+(fraction?' و'+arabicIntegerWords(fraction)+' '+unit[1]:'')+' لا غير';
+}
+function printVoucher(documentNo){
+ const e=entries.find(x=>Number(x.document_no)===Number(documentNo));
+ if(!e){alert('لم يتم العثور على الحركة المطلوبة. حدّث الصفحة وحاول مرة أخرى.');return}
+ const isDeposit=e.entry_type==='deposit',type=isDeposit?'سند قبض':'سند صرف';
+ const person=isDeposit?e.person_name:e.beneficiary;
+ const method={cash:'نقدي',bank_transfer:'تحويل مصرفي',cheque:'صك'}[e.payment_method]||e.payment_method||'—';
+ const project=projects.find(p=>p.id===e.project_id)?.name||'—';
+ const status=e.is_void?'ملغى':(e.payment_method==='cheque'?(e.cheque_status==='cleared'?'تم تحصيل الصك':'قيد التحصيل'):'معتمد');
+ const rows=isDeposit?[['استلمنا من',person],['تاريخ القبض',e.entry_date],['طريقة الاستلام',method],['رقم الصك / الحوالة',e.reference_no||'—'],['البيان',e.description||'—']]:[['يصرف إلى',person],['تاريخ الصرف',e.entry_date],['بند المصروف',e.expense_category||'—'],['المشروع / موقع العمل',project],['رقم الفاتورة / الإيصال',e.invoice_no||'—'],['طريقة الدفع',method],['رقم الصك / الحوالة',e.reference_no||'—'],['البيان / سبب الصرف',e.description||'—']];
+ const w=window.open('','_blank','width=900,height=760');
+ if(!w){alert('المتصفح منع نافذة الطباعة. اسمح بالنوافذ المنبثقة لهذا الموقع ثم أعد المحاولة.');return}
+ const detailRows=rows.map(([k,v])=>'<div class="detail"><b>'+escapeHtml(k)+'</b><span>'+escapeHtml(v)+'</span></div>').join('');
+ const html='<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+type+' رقم '+escapeHtml(e.document_no)+'</title><style>'+
+ '@page{size:A4 portrait;margin:14mm}*{box-sizing:border-box}body{font-family:"Segoe UI",Tahoma,Arial,sans-serif;color:#172235;margin:0;font-size:16px;line-height:1.8}'+
+ '.head{display:flex;align-items:center;gap:16px;border-bottom:4px solid #bd3439;padding-bottom:16px}.logo{width:76px;height:76px;border-radius:12px;background:#101d30;color:#c8a45d;display:grid;place-items:center;font-size:22px;font-weight:900;border:2px solid #c8a45d}'+
+ 'h1{font-size:23px;margin:0;color:#101d30}.sub{color:#687487;font-size:14px}.doc-title{text-align:center;margin:28px 0 18px}.doc-title h2{display:inline-block;margin:0;padding:8px 36px;border:2px solid #c8a45d;border-radius:8px;font-size:25px;color:#101d30}'+
+ '.meta{display:flex;justify-content:space-between;gap:15px;margin:18px 0;padding:12px 16px;background:#f1f4f7;border:1px solid #dce2e9;border-radius:8px;font-weight:700}.details{border:1px solid #dce2e9;border-radius:8px;overflow:hidden}'+
+ '.detail{display:grid;grid-template-columns:30% 70%;border-bottom:1px solid #e1e6ec;min-height:49px}.detail:last-child{border:0}.detail b,.detail span{padding:11px 14px}.detail b{background:#f5f7f9;color:#34445a}.detail span{font-weight:600;overflow-wrap:anywhere}'+
+ '.amount{margin:22px 0;padding:17px;border:2px solid #c8a45d;border-radius:9px;text-align:center}.amount small{display:block;color:#687487;font-weight:700}.amount strong{font-size:27px;color:#101d30}.words{margin-top:8px;font-size:17px;font-weight:700}.status{margin:12px 0;color:'+(e.is_void?'#bd3439':'#46566b')+';font-weight:800;text-align:left}'+
+ '.signatures{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:62px;text-align:center}.sign{border-top:1px solid #667085;padding-top:9px;font-weight:700;min-height:55px}.foot{margin-top:45px;border-top:1px solid #dce2e9;padding-top:10px;text-align:center;color:#687487;font-size:12px}.controls{text-align:center;margin:18px}.controls button{background:#101d30;color:#fff;border:0;padding:10px 22px;border-radius:7px;font-size:15px;cursor:pointer}@media print{.controls{display:none}}'+
+ '</style></head><body><header class="head"><div class="logo">الأفواج</div><div><h1>شركة الأفواج للمقاولات العامة</h1><div class="sub">إدارة الخزينة · المستندات المالية</div></div></header>'+
+ '<div class="doc-title"><h2>'+type+'</h2></div><div class="meta"><span>رقم المستند: '+escapeHtml(e.document_no)+'</span><span>التاريخ: '+escapeHtml(e.entry_date)+'</span></div>'+
+ '<section class="details">'+detailRows+'</section><section class="amount"><small>المبلغ الإجمالي</small><strong>'+money(e.amount)+' '+escapeHtml(e.currency_code)+'</strong><div class="words">'+escapeHtml(amountInWords(e.amount,e.currency_code))+'</div></section>'+
+ '<div class="status">حالة المستند: '+escapeHtml(status)+'</div><section class="signatures"><div class="sign">إعداد المحاسب</div><div class="sign">توقيع المستلم</div><div class="sign">اعتماد الإدارة</div></section>'+
+ '<footer class="foot">شركة الأفواج للمقاولات العامة — '+type+' رقم '+escapeHtml(e.document_no)+'</footer><div class="controls"><button onclick="window.print()">طباعة السند</button></div>'+
+ '<script>window.onload=()=>setTimeout(()=>window.print(),350);window.onafterprint=()=>setTimeout(()=>window.close(),500);<\/script></body></html>';
+ w.document.open();w.document.write(html);w.document.close();
+}
+
 function renderLedger(){let rows=[...entries];const f=$('fromDate').value,t=$('toDate').value;if(f)rows=rows.filter(e=>e.entry_date>=f);if(t)rows=rows.filter(e=>e.entry_date<=t);$('ledgerTable').innerHTML=tableRows(rows,true)}
 function renderRecent(){$('recent').innerHTML=tableRows(entries.slice(0,8),false)}
 
@@ -281,6 +336,8 @@ function renderFinancialReport(){
 
 
 document.addEventListener('click',async event=>{
+ const printButton=event.target.closest('.print-voucher');
+ if(printButton){printVoucher(Number(printButton.dataset.document));return}
  const clearButton=event.target.closest('.clear-cheque');
  if(clearButton){
   const documentNo=Number(clearButton.dataset.document);
