@@ -76,7 +76,8 @@ table{width:100%;border-collapse:collapse;min-width:720px}th,td{text-align:right
 const SUPABASE_URL='https://zbcyxkoqnqajeeoukbga.supabase.co';
 const SUPABASE_KEY='sb_publishable_zGuf5jklsfBbPqqy6TqPgw_HX7s14TR';
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-let currencies=[];\nlet projects=[];
+let currencies=[];
+let projects=[];
 const $=id=>document.getElementById(id);
 function msg(t){$('loginMsg').textContent=t}
 function money(v){return Number(v||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}
