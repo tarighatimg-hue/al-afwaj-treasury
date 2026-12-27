@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>شركة الأفواج | نظام إدارة خزينة الشركة</title>
+<style>
+:root{--navy:#101d30;--navy2:#172b43;--red:#bd3439;--gold:#c8a45d;--bg:#eef1f5;--ink:#172235;--muted:#7b8797;--line:#e2e7ee;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Tahoma,Arial,sans-serif}
+button,input,select,textarea{font:inherit}button{cursor:pointer}
+.login-wrap{min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 20% 15%,#263d57,var(--navy) 60%)}
+.login-card{width:min(440px,100%);background:#fff;border-radius:18px;padding:34px;box-shadow:0 25px 70px #0005;text-align:center}
+.mark{width:78px;height:78px;margin:0 auto 16px;border:2px solid var(--gold);border-radius:18px;display:grid;place-items:center;color:var(--gold);font-size:30px;font-weight:bold;background:var(--navy)}
+.login-card h1{font-size:21px;margin:8px 0;color:var(--navy)}.login-card p{color:var(--muted);font-size:13px;margin-bottom:25px}
+.field{display:grid;gap:7px;text-align:right;margin:13px 0}.field label{font-size:13px;font-weight:bold}.field input,.field select,.field textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:9px;background:#fff;outline:none}.field input:focus,.field select:focus{border-color:var(--gold)}
+.btn{border:0;border-radius:9px;padding:11px 17px;background:var(--red);color:white;font-weight:bold}.btn.secondary{background:var(--navy2)}.btn.gold{background:var(--gold);color:var(--navy)}.btn:disabled{opacity:.5;cursor:not-allowed}
+#app{display:none;min-height:100vh}.top{background:var(--navy);color:white;padding:18px 26px;display:flex;align-items:center;justify-content:space-between;gap:18px;border-bottom:3px solid var(--red)}
+.brand{display:flex;align-items:center;gap:13px}.brand .mark{width:48px;height:48px;margin:0;border-radius:12px;font-size:21px}.brand h1{font-size:18px;margin:0}.brand small{display:block;color:#c9d1dc;margin-top:5px}
+.shell{display:grid;grid-template-columns:245px 1fr;min-height:calc(100vh - 87px)}aside{background:var(--navy2);padding:20px 13px;color:#fff}.nav{display:grid;gap:7px}.nav button{border:0;text-align:right;background:transparent;color:#d5deea;padding:13px;border-radius:9px}.nav button.active,.nav button:hover{background:#ffffff18;color:#fff;border-right:3px solid var(--gold)}
+main{padding:26px;min-width:0}.pagehead{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:22px}.pagehead h2{margin:0;font-size:22px}.sub{color:var(--muted);font-size:13px;margin-top:7px}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.card{background:#fff;border:1px solid var(--line);border-radius:13px;padding:18px;box-shadow:0 4px 15px #17223508}.card .k{font-size:13px;color:var(--muted)}.card .v{font-size:25px;font-weight:bold;margin-top:12px;color:var(--navy)}.card .currency{font-size:12px;color:var(--muted);margin-top:5px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:13px;padding:18px;margin-top:18px;overflow:auto}.panel h3{margin:0 0 15px;font-size:16px}
+table{width:100%;border-collapse:collapse;min-width:720px}th,td{text-align:right;padding:12px 10px;border-bottom:1px solid var(--line);font-size:13px}th{background:#f7f8fa;color:#596579}
+.empty{text-align:center;color:var(--muted);padding:28px}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 14px}.wide{grid-column:1/-1}.notice{padding:12px;border-radius:9px;background:#fff5e4;color:#79551d;font-size:13px;line-height:1.7;margin:12px 0}
+.hidden{display:none!important}.status{font-size:12px;padding:5px 9px;border-radius:20px;background:#edf2f7;color:#526175}.danger{color:var(--red)}.actions{display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:850px){.shell{grid-template-columns:1fr}aside{padding:9px}.nav{display:flex;overflow:auto}.nav button{white-space:nowrap}.cards{grid-template-columns:1fr 1fr}main{padding:16px}.top{padding:14px}.form-grid{grid-template-columns:1fr}}
+@media(max-width:520px){.cards{grid-template-columns:1fr}.brand h1{font-size:14px}.pagehead{align-items:flex-start;flex-direction:column}}
+@media print{aside,.top .actions,.no-print{display:none!important}.shell{display:block}main{padding:0}.panel,.card{box-shadow:none;break-inside:avoid}body{background:#fff}}
+</style>
+</head>
+<body>
+<section id="login" class="login-wrap"><div class="login-card">
+<div class="mark">أ</div><h1>شركة الأفواج للمقاولات العامة</h1><p>نظام إدارة خزينة الشركة · دخول المحاسب</p>
+<form id="loginForm"><div class="field"><label>البريد الإلكتروني</label><input id="email" type="email" required autocomplete="username" placeholder="accountant@company.com"></div>
+<div class="field"><label>كلمة المرور</label><input id="password" type="password" required autocomplete="current-password" placeholder="••••••••"></div>
+<button class="btn" style="width:100%;margin-top:10px">تسجيل الدخول</button><div id="loginMsg" class="sub" role="status"></div></form>
+</div></section>
+<div id="app">
+<header class="top"><div class="brand"><div class="mark">أ</div><div><h1>شركة الأفواج للمقاولات العامة</h1><small>نظام إدارة خزينة الشركة</small></div></div><div class="actions"><span id="userName" class="status">المحاسب</span><button class="btn secondary" id="logout">تسجيل الخروج</button></div></header>
+<div class="shell"><aside><nav class="nav" id="nav">
+<button class="active" data-page="dashboard">لوحة الخزينة</button>
+<button data-page="deposits">إيداعات الخزينة</button><button data-page="expenses">مصروفات الخزينة</button>
+<button data-page="balance">رصيد الخزينة الحالي</button><button data-page="ledger">سجل حركة الخزينة</button>
+<button data-page="expense-report">تقرير المصروفات</button><button data-page="financial-report">التقرير المالي</button>
+</nav></aside><main>
+<div class="pagehead"><div><h2 id="pageTitle">لوحة الخزينة</h2><div class="sub">إدارة ومتابعة العمليات المالية للشركة</div></div><div class="actions no-print"><button class="btn gold" onclick="window.print()">طباعة الصفحة</button></div></div>
+<section id="dashboard" class="page"><div class="cards" id="currencyCards"><div class="card"><div class="k">جاري تحميل أرصدة العملات</div><div class="v">—</div></div></div><div class="panel"><h3>آخر حركات الخزينة</h3><div id="recent"></div></div></section>
+<section id="deposits" class="page hidden"><div class="panel"><h3>تسجيل إيداع جديد</h3><div class="notice">واجهة التسجيل جاهزة. لن يتم اعتماد أي حركة مالية قبل استكمال حماية الرصيد والتحقق من صلاحيات قاعدة البيانات.</div><form id="depositForm" class="form-grid">
+<div class="field"><label>اسم الشخص الذي سلّم المبلغ</label><input name="person_name" required></div>
+<div class="field"><label>التاريخ</label><input name="entry_date" type="date" required></div>
+<div class="field"><label>المبلغ</label><input name="amount" type="number" min="0.01" step="0.01" required></div>
+<div class="field"><label>العملة</label><select name="currency_code" class="currencySelect" required></select></div>
+<div class="field"><label>طريقة الاستلام</label><select name="payment_method"><option value="cash">نقدي</option><option value="bank_transfer">تحويل مصرفي</option><option value="cheque">صك</option></select></div>
+<div class="field"><label>رقم الحوالة / الصك</label><input name="cheque_or_transfer_no"></div>
+<div class="field wide"><label>البيان / الملاحظات</label><textarea name="description" rows="2" required></textarea></div>
+<div class="wide"><button class="btn" disabled>سيتم تفعيل الحفظ بعد إكمال حماية العمليات</button></div></form></div></section>
+<section id="expenses" class="page hidden"><div class="panel"><h3>تسجيل مصروف جديد</h3><div class="notice">سيتم تفعيل الصرف بعد تركيب فحص رصيد العملة داخل قاعدة البيانات لمنع تجاوز الرصيد المتاح.</div><form class="form-grid">
+<div class="field"><label>المستفيد</label><input required></div><div class="field"><label>سبب الصرف</label><input required></div>
+<div class="field"><label>بند المصروف</label><input></div><div class="field"><label>المشروع / موقع العمل</label><input></div>
+<div class="field"><label>رقم الفاتورة / الإيصال</label><input></div><div class="field"><label>التاريخ</label><input type="date"></div>
+<div class="field"><label>المبلغ</label><input type="number" min="0.01" step="0.01"></div><div class="field"><label>العملة</label><select class="currencySelect"></select></div>
+<div class="field"><label>طريقة الدفع</label><select><option>نقدي</option><option>تحويل مصرفي</option><option>صك</option></select></div>
+<div class="wide"><button class="btn" type="button" disabled>سيتم تفعيل الحفظ بعد إكمال حماية العمليات</button></div></form></div></section>
+<section id="balance" class="page hidden"><div class="panel"><h3>رصيد الخزينة الحالي</h3><div id="balanceTable"></div></div></section>
+<section id="ledger" class="page hidden"><div class="panel"><h3>سجل حركة الخزينة</h3><div class="actions no-print"><input id="fromDate" type="date"><input id="toDate" type="date"><button class="btn secondary" id="filterLedger">تصفية</button></div><div id="ledgerTable"></div></div></section>
+<section id="expense-report" class="page hidden"><div class="panel"><h3>تقرير المصروفات</h3><div class="notice">التقارير الشهرية والسنوية ستظهر بعد تفعيل العمليات المالية.</div></div></section>
+<section id="financial-report" class="page hidden"><div class="panel"><h3>التقرير المالي</h3><div class="notice">يشمل المقبوضات والمصروفات وصافي الحركة ورصيد نهاية الفترة لكل عملة.</div></div></section>
+</main></div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL='https://zbcyxkoqnqajeeoukbga.supabase.co';
+const SUPABASE_KEY='sb_publishable_zGuf5jklsfBbPqqy6TqPgw_HX7s14TR';
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let currencies=[];
+const $=id=>document.getElementById(id);
+function msg(t){$('loginMsg').textContent=t}
+function money(v){return Number(v||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}
+async function enterApp(user){
+ const {data:profile,error}=await db.from('app_users').select('display_name,is_active,role').eq('user_id',user.id).maybeSingle();
+ if(error||!profile||!profile.is_active||profile.role!=='accountant'){await db.auth.signOut();msg('هذا الحساب غير مفعّل كمحاسب في النظام. راجع مسؤول إعداد الحساب.');return}
+ $('login').style.display='none';$('app').style.display='block';$('userName').textContent=profile.display_name||'المحاسب';
+ await loadCurrencies();await loadEntries();
+}
+async function loadCurrencies(){
+ const {data,error}=await db.from('currencies').select('code,name_ar,symbol').eq('is_active',true).order('code');
+ if(error){alert('تعذر تحميل العملات: '+error.message);return}
+ currencies=data||[];
+ document.querySelectorAll('.currencySelect').forEach(s=>s.innerHTML=currencies.map(c=>'<option value="'+c.code+'">'+c.code+' — '+c.name_ar+'</option>').join(''));
+}
+let entries=[];
+async function loadEntries(){
+ const {data,error}=await db.from('treasury_entries').select('document_no,entry_type,entry_date,currency_code,amount,payment_method,cheque_status,person_name,beneficiary,description,is_void').order('entry_date',{ascending:false}).limit(500);
+ if(error){console.error(error);return}
+ entries=data||[];renderBalances();renderLedger();renderRecent();
+}
+function available(e){return !e.is_void && !(e.payment_method==='cheque'&&e.cheque_status!=='cleared')}
+function balances(){
+ return currencies.map(c=>{let total=0;entries.filter(e=>e.currency_code===c.code&&available(e)).forEach(e=>total+=(e.entry_type==='deposit'?1:-1)*Number(e.amount));return {...c,total}})
+}
+function renderBalances(){
+ const b=balances();
+ $('currencyCards').innerHTML=b.map(c=>'<div class="card"><div class="k">رصيد الخزينة · '+c.name_ar+'</div><div class="v">'+money(c.total)+'</div><div class="currency">'+c.code+'</div></div>').join('')||'<div class="empty">لا توجد عملات مفعّلة</div>';
+ $('balanceTable').innerHTML='<table><thead><tr><th>العملة</th><th>الرصيد المتاح</th></tr></thead><tbody>'+b.map(c=>'<tr><td>'+c.code+' — '+c.name_ar+'</td><td>'+money(c.total)+'</td></tr>').join('')+'</tbody></table>';
+}
+function tableRows(rows){
+ if(!rows.length)return '<div class="empty">لا توجد حركات مسجلة حتى الآن</div>';
+ return '<table><thead><tr><th>رقم المستند</th><th>التاريخ</th><th>النوع</th><th>البيان</th><th>العملة</th><th>المبلغ</th><th>الحالة</th></tr></thead><tbody>'+rows.map(e=>'<tr><td>'+e.document_no+'</td><td>'+e.entry_date+'</td><td>'+(e.entry_type==='deposit'?'إيداع':'مصروف')+'</td><td>'+((e.person_name||e.beneficiary||'')+' · '+(e.description||''))+'</td><td>'+e.currency_code+'</td><td>'+money(e.amount)+'</td><td>'+(e.is_void?'ملغاة':(e.payment_method==='cheque'&&e.cheque_status!=='cleared'?'صك غير محصّل':'معتمدة'))+'</td></tr>').join('')+'</tbody></table>';
+}
+function renderLedger(){let rows=[...entries];const f=$('fromDate').value,t=$('toDate').value;if(f)rows=rows.filter(e=>e.entry_date>=f);if(t)rows=rows.filter(e=>e.entry_date<=t);$('ledgerTable').innerHTML=tableRows(rows)}
+function renderRecent(){$('recent').innerHTML=tableRows(entries.slice(0,8))}
+$('loginForm').addEventListener('submit',async e=>{e.preventDefault();msg('جارٍ التحقق...');const {data,error}=await db.auth.signInWithPassword({email:$('email').value,password:$('password').value});if(error){msg('تعذر تسجيل الدخول: '+error.message);return}await enterApp(data.user)});
+$('logout').onclick=async()=>{await db.auth.signOut();location.reload()};
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.querySelectorAll('.page').forEach(p=>p.classList.add('hidden'));$(b.dataset.page).classList.remove('hidden');$('pageTitle').textContent=b.textContent});
+$('filterLedger').onclick=renderLedger;
+db.auth.getSession().then(({data})=>{if(data.session)enterApp(data.session.user)});
+</script>
+</body></html>
