@@ -53,13 +53,19 @@ table{width:100%;border-collapse:collapse;min-width:720px}th,td{text-align:right
 <div class="field"><label>رقم الحوالة / الصك</label><input name="cheque_or_transfer_no"></div>
 <div class="field wide"><label>البيان / الملاحظات</label><textarea name="description" rows="2" required></textarea></div>
 <div class="wide"><button class="btn" id="saveDepositButton" type="submit">حفظ الإيداع</button><div id="depositMsg" class="sub" role="status" style="margin-top:10px"></div></div></form></div></section>
-<section id="expenses" class="page hidden"><div class="panel"><h3>تسجيل مصروف جديد</h3><div class="notice">سيتم تفعيل الصرف بعد تركيب فحص رصيد العملة داخل قاعدة البيانات لمنع تجاوز الرصيد المتاح.</div><form class="form-grid">
-<div class="field"><label>المستفيد</label><input required></div><div class="field"><label>سبب الصرف</label><input required></div>
-<div class="field"><label>بند المصروف</label><input></div><div class="field"><label>المشروع / موقع العمل</label><input></div>
-<div class="field"><label>رقم الفاتورة / الإيصال</label><input></div><div class="field"><label>التاريخ</label><input type="date"></div>
-<div class="field"><label>المبلغ</label><input type="number" min="0.01" step="0.01"></div><div class="field"><label>العملة</label><select class="currencySelect"></select></div>
-<div class="field"><label>طريقة الدفع</label><select><option>نقدي</option><option>تحويل مصرفي</option><option>صك</option></select></div>
-<div class="wide"><button class="btn" type="button" disabled>سيتم تفعيل الحفظ بعد إكمال حماية العمليات</button></div></form></div></section>
+<section id="expenses" class="page hidden"><div class="panel"><h3>تسجيل مصروف جديد</h3><div class="notice">يتم فحص الرصيد داخل قاعدة البيانات قبل اعتماد الصرف. لا يمكن صرف مبلغ أكبر من الرصيد المتاح بالعملة نفسها.</div><form id="expenseForm" class="form-grid">
+<div class="field"><label>المستفيد</label><input name="beneficiary" required></div>
+<div class="field"><label>سبب الصرف / البيان</label><input name="description" required></div>
+<div class="field"><label>بند المصروف</label><input name="expense_category"></div>
+<div class="field"><label>المشروع / موقع العمل</label><select name="project_id" id="expenseProject"><option value="">بدون تحديد مشروع</option></select></div>
+<div class="field"><label>رقم الفاتورة / الإيصال</label><input name="invoice_no"></div>
+<div class="field"><label>التاريخ</label><input name="entry_date" type="date" required></div>
+<div class="field"><label>المبلغ</label><input name="amount" type="number" min="0.01" step="0.01" required></div>
+<div class="field"><label>العملة</label><select name="currency_code" class="currencySelect" required></select></div>
+<div class="field"><label>طريقة الدفع</label><select name="payment_method" required><option value="cash">نقدي</option><option value="bank_transfer">تحويل مصرفي</option><option value="cheque">صك</option></select></div>
+<div class="field"><label>رقم الحوالة / الصك</label><input name="reference_no"></div>
+<div class="wide"><button class="btn" id="saveExpenseButton" type="submit">حفظ المصروف</button><div id="expenseMsg" class="sub" role="status" style="margin-top:10px"></div></div>
+</form></div></section>
 <section id="balance" class="page hidden"><div class="panel"><h3>رصيد الخزينة الحالي</h3><div id="balanceTable"></div></div></section>
 <section id="ledger" class="page hidden"><div class="panel"><h3>سجل حركة الخزينة</h3><div class="actions no-print"><input id="fromDate" type="date"><input id="toDate" type="date"><button class="btn secondary" id="filterLedger">تصفية</button></div><div id="ledgerTable"></div></div></section>
 <section id="expense-report" class="page hidden"><div class="panel"><h3>تقرير المصروفات</h3><div class="notice">التقارير الشهرية والسنوية ستظهر بعد تفعيل العمليات المالية.</div></div></section>
@@ -70,7 +76,7 @@ table{width:100%;border-collapse:collapse;min-width:720px}th,td{text-align:right
 const SUPABASE_URL='https://zbcyxkoqnqajeeoukbga.supabase.co';
 const SUPABASE_KEY='sb_publishable_zGuf5jklsfBbPqqy6TqPgw_HX7s14TR';
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-let currencies=[];
+let currencies=[];\nlet projects=[];
 const $=id=>document.getElementById(id);
 function msg(t){$('loginMsg').textContent=t}
 function money(v){return Number(v||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}
@@ -78,13 +84,21 @@ async function enterApp(user){
  const {data:profile,error}=await db.from('app_users').select('display_name,is_active,role').eq('user_id',user.id).maybeSingle();
  if(error||!profile||!profile.is_active||profile.role!=='accountant'){await db.auth.signOut();msg('هذا الحساب غير مفعّل كمحاسب في النظام. راجع مسؤول إعداد الحساب.');return}
  $('login').style.display='none';$('app').style.display='block';$('userName').textContent=profile.display_name||'المحاسب';
- await loadCurrencies();await loadEntries();
+ await loadCurrencies();await loadProjects();await loadEntries();
 }
 async function loadCurrencies(){
  const {data,error}=await db.from('currencies').select('code,name_ar,symbol').eq('is_active',true).order('code');
  if(error){alert('تعذر تحميل العملات: '+error.message);return}
  currencies=data||[];
  document.querySelectorAll('.currencySelect').forEach(s=>s.innerHTML=currencies.map(c=>'<option value="'+c.code+'">'+c.code+' — '+c.name_ar+'</option>').join(''));
+}
+async function loadProjects(){
+ const select=$('expenseProject');
+ if(!select)return;
+ const {data,error}=await db.from('projects').select('id,name').eq('is_active',true).order('name');
+ if(error){console.warn('تعذر تحميل المشاريع:',error.message);return}
+ projects=data||[];
+ select.innerHTML='<option value="">بدون تحديد مشروع</option>'+projects.map(p=>'<option value="'+p.id+'">'+p.name+'</option>').join('');
 }
 let entries=[];
 async function loadEntries(){
@@ -112,6 +126,40 @@ $('logout').onclick=async()=>{await db.auth.signOut();location.reload()};
 document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.querySelectorAll('.page').forEach(p=>p.classList.add('hidden'));$(b.dataset.page).classList.remove('hidden');$('pageTitle').textContent=b.textContent});
 $('filterLedger').onclick=renderLedger;
 $('depositForm').elements.entry_date.value=new Date(Date.now()+7200000).toISOString().slice(0,10);
+$('expenseForm').elements.entry_date.value=new Date(Date.now()+7200000).toISOString().slice(0,10);
+$('expenseForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const form=e.currentTarget,button=$('saveExpenseButton'),status=$('expenseMsg');
+ const v=Object.fromEntries(new FormData(form).entries());
+ const amount=Number(v.amount);
+ if(!Number.isFinite(amount)||amount<=0){status.textContent='أدخل مبلغاً أكبر من صفر.';return}
+ if(!v.beneficiary.trim()||!v.description.trim()){status.textContent='أكمل اسم المستفيد وسبب الصرف.';return}
+ button.disabled=true;button.textContent='جارٍ حفظ المصروف...';status.textContent='';
+ try{
+  const {data,error}=await db.rpc('create_treasury_expense',{
+   p_beneficiary:v.beneficiary.trim(),
+   p_expense_category:v.expense_category.trim()||null,
+   p_project_id:v.project_id||null,
+   p_invoice_no:v.invoice_no.trim()||null,
+   p_entry_date:v.entry_date,
+   p_amount:amount,
+   p_currency_code:v.currency_code,
+   p_payment_method:v.payment_method,
+   p_reference_no:v.reference_no.trim()||null,
+   p_description:v.description.trim()
+  });
+  if(error)throw error;
+  const saved=Array.isArray(data)?data[0]:data;
+  status.textContent='تم حفظ المصروف بنجاح. رقم المستند: '+(saved?.document_no??'—');
+  form.reset();
+  form.elements.entry_date.value=new Date(Date.now()+7200000).toISOString().slice(0,10);
+  await loadEntries();
+ }catch(err){
+  status.textContent='لم يتم حفظ المصروف: '+(err.message||'حدث خطأ غير متوقع');
+ }finally{
+  button.disabled=false;button.textContent='حفظ المصروف';
+ }
+});
 $('depositForm').addEventListener('submit',async e=>{
  e.preventDefault();
  const form=e.currentTarget, button=$('saveDepositButton'), status=$('depositMsg');
