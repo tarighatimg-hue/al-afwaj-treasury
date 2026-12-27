@@ -133,13 +133,13 @@ function tableRows(rows,allowVoid=false){
 function renderLedger(){let rows=[...entries];const f=$('fromDate').value,t=$('toDate').value;if(f)rows=rows.filter(e=>e.entry_date>=f);if(t)rows=rows.filter(e=>e.entry_date<=t);$('ledgerTable').innerHTML=tableRows(rows,true)}
 function renderRecent(){$('recent').innerHTML=tableRows(entries.slice(0,8),false)}
 
-function reportRows(){
- const from=$('expenseReportFrom').value,to=$('expenseReportTo').value;
+function reportRows(prefix){
+ const from=$(prefix+'ReportFrom').value,to=$(prefix+'ReportTo').value;
  return entries.filter(e=>available(e)&&(!from||e.entry_date>=from)&&(!to||e.entry_date<=to));
 }
 function monthLabel(key){return key}
 function renderExpenseReport(){
- const rows=reportRows().filter(e=>e.entry_type==='expense');
+ const rows=reportRows('expense').filter(e=>e.entry_type==='expense');
  const totals=currencies.map(cur=>({cur,total:rows.filter(e=>e.currency_code===cur.code).reduce((s,e)=>s+Number(e.amount),0)}));
  $('expenseReportSummary').innerHTML='<h4>إجمالي المصروفات حسب العملة</h4><table><thead><tr><th>العملة</th><th>إجمالي المصروفات</th></tr></thead><tbody>'+totals.map(x=>'<tr><td>'+x.cur.code+' — '+x.cur.name_ar+'</td><td>'+money(x.total)+'</td></tr>').join('')+'</tbody></table>';
  const groups={};rows.forEach(e=>{const key=e.entry_date.slice(0,7)+' · '+e.currency_code;groups[key]=(groups[key]||0)+Number(e.amount)});
@@ -150,7 +150,7 @@ function renderExpenseReport(){
  $('expenseReportMonths').innerHTML+='<h4>تفاصيل عمليات الصرف</h4>'+(rows.length?'<table><thead><tr><th>رقم المستند</th><th>التاريخ</th><th>المستفيد</th><th>بند المصروف</th><th>سبب الصرف / البيان</th><th>المشروع</th><th>الفاتورة / الإيصال</th><th>طريقة الدفع</th><th>المبلغ</th><th>العملة</th></tr></thead><tbody>'+rows.slice().sort((a,b)=>b.entry_date.localeCompare(a.entry_date)||b.document_no-a.document_no).map(e=>'<tr><td>'+e.document_no+'</td><td>'+e.entry_date+'</td><td>'+(e.beneficiary||'—')+'</td><td>'+(e.expense_category||'—')+'</td><td>'+(e.description||'—')+'</td><td>'+projectName(e.project_id)+'</td><td>'+(e.invoice_no||'—')+'</td><td>'+(paymentName[e.payment_method]||e.payment_method||'—')+'</td><td>'+money(e.amount)+'</td><td>'+e.currency_code+'</td></tr>').join('')+'</tbody></table>':'<div class="empty">لا توجد تفاصيل مصروفات في الفترة المحددة</div>');
 }
 function renderFinancialReport(){
- const rows=reportRows();
+ const rows=reportRows('financial');
  const totals=currencies.map(cur=>{
   const deposits=rows.filter(e=>e.currency_code===cur.code&&e.entry_type==='deposit').reduce((s,e)=>s+Number(e.amount),0);
   const expenses=rows.filter(e=>e.currency_code===cur.code&&e.entry_type==='expense').reduce((s,e)=>s+Number(e.amount),0);
