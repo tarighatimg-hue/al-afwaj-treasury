@@ -216,7 +216,7 @@ async function loadEntries(){
  const allEntries=[];
  while(true){
   const {data,error}=await db.from('treasury_entries')
-   .select('document_no,entry_type,entry_date,currency_code,amount,payment_method,reference_no,cheque_status,person_name,beneficiary,expense_category,description,project_id,invoice_no,is_void')
+   .select('document_no,entry_type,entry_date,currency_code,amount,payment_method,reference_no:cheque_or_transfer_no,cheque_status,person_name,beneficiary,expense_category,description,project_id,invoice_no,is_void')
    .order('document_no',{ascending:true})
    .range(offset,offset+pageSize-1);
   if(error){console.error('تعذر تحميل حركات الخزينة:',error);alert('تعذر تحميل سجل الخزينة بالكامل: '+error.message);return}
