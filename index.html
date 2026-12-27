@@ -251,6 +251,33 @@ tbody tr:hover td{background:#34252a}
  .empty{font-size:10pt!important}
  a{color:inherit!important;text-decoration:none!important}
  footer,.site-credit,.personal-link,[class*="github"],[id*="github"]{display:none!important}
+
+ /* تقارير الطباعة: ورق أبيض ونص أسود للطابعات أحادية اللون */
+ #app,#app *{
+  background-color:transparent!important;
+  background-image:none!important;
+  color:#111!important;
+  box-shadow:none!important;
+  text-shadow:none!important;
+ }
+ #app{background:#fff!important}
+ #app .top,#app main,#app .panel,#app .card,
+ #app .notice,#app table,#app thead,#app tbody,
+ #app tr,#app th,#app td,#app .expense-details-table tbody tr{
+  background:#fff!important;
+ }
+ #app .top{border-bottom:2px solid #777!important}
+ #app .brand .mark{background:#172235!important}
+ #app .panel,#app .card,#app .notice,
+ #app table,#app th,#app td,
+ #app .expense-details-table tbody tr{
+  border-color:#999!important;
+ }
+ #app th{background:#eee!important;font-weight:800!important}
+ #app td{background:#fff!important}
+ #app .expense-details-table tbody td:before{color:#111!important}
+ #app .pagehead h2,#app .panel h3,#app h4,
+ #app .brand h1,#app .brand small{color:#111!important}
 }
 </style>
 </head>
