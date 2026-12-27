@@ -384,6 +384,23 @@ button:focus-visible,.btn:focus-visible,[role="button"]:focus-visible{
 }
 }
 
+
+/* Requested financial color coding */
+@media screen{
+ #currencyCards>.card>.v{color:#8ce0b0!important;text-shadow:0 0 14px #65d69a35!important}
+ #currencyCards .collected-stat{background:linear-gradient(145deg,#4a3042 0%,#332638 100%);border-color:#a95d86}
+ #currencyCards .collected-stat span{color:#f4c9df}
+ #currencyCards .collected-stat strong{color:#ff9dcc!important;text-shadow:0 0 12px #ff8fc533}
+ #currencyCards .expense-stat{background:linear-gradient(145deg,#4b2c35 0%,#34232d 100%);border-color:#a84a55}
+ #currencyCards .expense-stat span{color:#ffd1d3}
+ #currencyCards .expense-stat strong{color:#ff8d96!important;text-shadow:0 0 12px #ff737d30}
+ #currencyCards .pending-stat strong{color:#f2d58e!important}
+ #currencyCards .count-stat strong{color:#eaf5ff!important}
+ #balanceTable tbody td:nth-child(2){color:#ff9dcc!important;font-weight:800}
+ #balanceTable tbody td:nth-child(3){color:#ff8d96!important;font-weight:800}
+ #balanceTable tbody td:nth-child(5){color:#8ce0b0!important;font-weight:800}
+}
+
 @page{size:A4 portrait;margin:8mm 8mm}
 @media print{
  @page{size:A4 portrait!important;margin:8mm!important}
@@ -596,7 +613,7 @@ function currencyTotals(code){
 }
 function renderBalances(){
  const b=balances();
- $('currencyCards').innerHTML=b.map(c=>{const t=currencyTotals(c.code);return '<div class="card"><div class="k">رصيد الخزينة الحالي</div><div class="v">'+money(t.balance)+'</div><div class="currency">'+c.code+' — '+c.name_ar+'</div><div class="currency-summary"><div class="mini-stat"><span>الإيداعات المحصّلة</span><strong>'+money(t.collected)+'</strong></div><div class="mini-stat"><span>المصروفات</span><strong>'+money(t.spent)+'</strong></div><div class="mini-stat"><span>صكوك قيد التحصيل</span><strong>'+money(t.pending)+'</strong></div><div class="mini-stat"><span>عدد الحركات</span><strong>'+entries.filter(e=>e.currency_code===c.code&&!e.is_void).length+'</strong></div></div></div>'}).join('')||'<div class="empty">لا توجد عملات مفعّلة</div>';
+ $('currencyCards').innerHTML=b.map(c=>{const t=currencyTotals(c.code);return '<div class="card"><div class="k">رصيد الخزينة الحالي</div><div class="v">'+money(t.balance)+'</div><div class="currency">'+c.code+' — '+c.name_ar+'</div><div class="currency-summary"><div class="mini-stat collected-stat"><span>الإيداعات المحصّلة</span><strong>'+money(t.collected)+'</strong></div><div class="mini-stat expense-stat"><span>المصروفات</span><strong>'+money(t.spent)+'</strong></div><div class="mini-stat pending-stat"><span>صكوك قيد التحصيل</span><strong>'+money(t.pending)+'</strong></div><div class="mini-stat count-stat"><span>عدد الحركات</span><strong>'+entries.filter(e=>e.currency_code===c.code&&!e.is_void).length+'</strong></div></div></div>'}).join('')||'<div class="empty">لا توجد عملات مفعّلة</div>';
  $('balanceTable').innerHTML='<table><thead><tr><th>العملة</th><th>الإيداعات المحصّلة</th><th>المصروفات</th><th>الصكوك قيد التحصيل</th><th>الرصيد المتاح</th></tr></thead><tbody>'+b.map(c=>{const t=currencyTotals(c.code);return '<tr><td>'+c.code+' — '+c.name_ar+'</td><td>'+money(t.collected)+'</td><td>'+money(t.spent)+'</td><td>'+money(t.pending)+'</td><td>'+money(t.balance)+'</td></tr>'}).join('')+'</tbody></table>';
  const select=$('dashboardChartCurrency');if(select){const prior=select.value;select.innerHTML=currencies.map(c=>'<option value="'+c.code+'">'+c.code+' — '+c.name_ar+'</option>').join('');select.value=currencies.some(c=>c.code===prior)?prior:(currencies.some(c=>c.code==='LYD')?'LYD':currencies[0]?.code||'');renderDashboardChart()}
 }
