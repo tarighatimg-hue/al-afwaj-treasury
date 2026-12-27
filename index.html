@@ -29,6 +29,75 @@ table{width:100%;border-collapse:collapse;min-width:720px}th,td{text-align:right
 .hidden{display:none!important}.status{font-size:12px;padding:5px 9px;border-radius:20px;background:#edf2f7;color:#526175}.danger{color:var(--red)}.actions{display:flex;gap:8px;flex-wrap:wrap}
 @media(max-width:850px){.shell{grid-template-columns:1fr}aside{padding:9px}.nav{display:flex;overflow:auto}.nav button{white-space:nowrap}.cards{grid-template-columns:1fr 1fr}main{padding:16px}.top{padding:14px}.form-grid{grid-template-columns:1fr}}
 @media(max-width:520px){.cards{grid-template-columns:1fr}.brand h1{font-size:14px}.pagehead{align-items:flex-start;flex-direction:column}}
+
+/* LIGHT LUXURY — واجهة فاتحة رسمية */
+@media screen{
+:root{--navy:#203653;--navy2:#eaf0f7;--red:#b8323b;--gold:#c5a15b;--bg:#f4f6fa;--ink:#243247;--muted:#738196;--line:#e1e7ef;--white:#fff}
+body{background:linear-gradient(135deg,#f7f9fc 0%,#eef2f7 100%);color:var(--ink)}
+.login-wrap{background:radial-gradient(circle at 15% 12%,#fff 0,#eef3f9 48%,#e4ebf4 100%)}
+.login-card{border:1px solid #e4eaf1;border-radius:22px;box-shadow:0 24px 65px #243b5818;padding:38px}
+.login-card .brand-logo{background:#203653;border-radius:16px;padding:8px;box-shadow:0 8px 22px #20365322}
+.login-card h1{color:#203653}
+#app{background:transparent}
+.top{background:linear-gradient(110deg,#fff 0%,#fbfcfe 100%);color:#203653;border-bottom:3px solid #c5a15b;box-shadow:0 4px 20px #243b580b;padding:16px 28px}
+.brand .mark{background:#203653;border:1px solid #c5a15b;box-shadow:0 5px 16px #20365320}
+.brand h1{color:#203653}
+.brand small{color:#738196}
+.top .status{background:#f0f4f8;color:#34465f;border:1px solid #e0e7ef}
+.shell{grid-template-columns:252px 1fr}
+aside{background:linear-gradient(180deg,#fff 0%,#f5f7fb 100%);color:#263a54;border-left:1px solid #e1e7ef;box-shadow:4px 0 18px #243b5806;padding:22px 14px}
+.nav{gap:8px}
+.nav button{color:#52647c;font-weight:650;padding:13px 14px;border:1px solid transparent;transition:background .18s,border-color .18s,transform .18s}
+.nav button.active{background:#fff;color:#203653;border:1px solid #e5d7b8;border-right:4px solid #c5a15b;box-shadow:0 5px 16px #243b580d}
+.nav button:hover{background:#fff;color:#203653;border-color:#e5d7b8;transform:translateX(-2px)}
+main{padding:30px}
+.pagehead h2{color:#203653;font-weight:850}
+.sub{color:#7b8798}
+.cards{gap:16px}
+.card,.panel{background:#fff;border:1px solid #e3e9f0;border-radius:16px;box-shadow:0 8px 24px #263b5709}
+.card{position:relative;overflow:hidden;padding:21px}
+.card:before{content:"";position:absolute;top:0;right:0;left:0;height:3px;background:linear-gradient(90deg,#c5a15b,#e4d2aa)}
+.card .k{color:#748197;font-weight:700}
+.card .v{color:#203653;font-size:30px}
+.currency-summary{gap:9px}
+.mini-stat{background:#f7f9fc;border:1px solid #e8edf3}
+.mini-stat strong{color:#263d5b}
+.panel{padding:22px;margin-top:20px}
+.panel h3{color:#203653}
+.chart-head select,.field input,.field select,.field textarea{background:#fbfcfe;color:#243247;border:1px solid #dce4ed;border-radius:10px}
+.field label{color:#43536a;font-size:14px}
+.field input:focus,.field select:focus,.field textarea:focus,.chart-head select:focus{border-color:#c5a15b;box-shadow:0 0 0 3px #c5a15b20;outline:none}
+.btn{background:#b8323b;border-radius:10px;box-shadow:0 4px 10px #b8323b18;transition:filter .18s,transform .18s}
+.btn:hover{filter:brightness(1.06);transform:translateY(-1px)}
+.btn.secondary{background:#203653}
+.btn.gold{background:linear-gradient(135deg,#d9bd80,#bd9850);color:#203653;box-shadow:0 5px 13px #bd985026}
+table{border-collapse:separate;border-spacing:0}
+th,td{border-bottom:1px solid #e8edf3}
+th{background:#f2f5f9;color:#40536d;font-weight:800}
+tbody tr:nth-child(even){background:#fbfcfe}
+tbody tr:hover{background:#f4f7fb}
+td{color:#344258}
+.status{background:#eef3f8;color:#53657b;border:1px solid #e1e8f0}
+.notice{background:#fff8e9;color:#775a26;border:1px solid #f0dfbb}
+.empty{color:#8995a6}
+.bar-chart{border-bottom-color:#dfe6ee}
+.bar.deposit{background:linear-gradient(180deg,#e0c98e,#b9924b)}
+.bar.expense{background:linear-gradient(180deg,#d96b70,#b8323b)}
+.chart-legend{color:#65758b}
+@media(max-width:850px){
+ .shell{grid-template-columns:1fr}
+ aside{border-left:0;border-bottom:1px solid #e1e7ef;padding:10px}
+ .nav button{background:#fff;border:1px solid #e6ebf2}
+ .nav button.active{border:1px solid #e5d7b8;border-bottom:3px solid #c5a15b}
+ main{padding:18px}
+}
+@media(max-width:520px){
+ .top{padding:12px}
+ .brand .mark{width:48px;height:48px}
+ .brand small{font-size:12px}
+}
+}
+
 @page{size:A4 portrait;margin:8mm 8mm}
 @media print{
  @page{size:A4 portrait!important;margin:8mm!important}
