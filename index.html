@@ -68,8 +68,12 @@ table{width:100%;border-collapse:collapse;min-width:720px}th,td{text-align:right
 </form></div></section>
 <section id="balance" class="page hidden"><div class="panel"><h3>رصيد الخزينة الحالي</h3><div id="balanceTable"></div></div></section>
 <section id="ledger" class="page hidden"><div class="panel"><h3>سجل حركة الخزينة</h3><div class="actions no-print"><input id="fromDate" type="date"><input id="toDate" type="date"><button class="btn secondary" id="filterLedger">تصفية</button></div><div id="ledgerTable"></div></div></section>
-<section id="expense-report" class="page hidden"><div class="panel"><h3>تقرير المصروفات</h3><div class="notice">التقارير الشهرية والسنوية ستظهر بعد تفعيل العمليات المالية.</div></div></section>
-<section id="financial-report" class="page hidden"><div class="panel"><h3>التقرير المالي</h3><div class="notice">يشمل المقبوضات والمصروفات وصافي الحركة ورصيد نهاية الفترة لكل عملة.</div></div></section>
+<section id="expense-report" class="page hidden">
+ <div class="panel"><h3>تقرير المصروفات</h3><div class="actions no-print"><label>من <input id="expenseReportFrom" type="date"></label><label>إلى <input id="expenseReportTo" type="date"></label><button class="btn secondary" id="runExpenseReport">عرض التقرير</button><button class="btn gold" onclick="window.print()">طباعة التقرير</button></div><div id="expenseReportSummary"></div><div id="expenseReportMonths"></div></div>
+</section>
+<section id="financial-report" class="page hidden">
+ <div class="panel"><h3>التقرير المالي</h3><div class="actions no-print"><label>من <input id="financialReportFrom" type="date"></label><label>إلى <input id="financialReportTo" type="date"></label><button class="btn secondary" id="runFinancialReport">عرض التقرير</button><button class="btn gold" onclick="window.print()">طباعة التقرير</button></div><div id="financialReportSummary"></div><div id="financialReportMonths"></div></div>
+</section>
 </main></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -103,7 +107,7 @@ async function loadProjects(){
 }
 let entries=[];
 async function loadEntries(){
- const {data,error}=await db.from('treasury_entries').select('document_no,entry_type,entry_date,currency_code,amount,payment_method,cheque_status,person_name,beneficiary,description,is_void').order('entry_date',{ascending:false}).limit(500);
+ const {data,error}=await db.from('treasury_entries').select('document_no,entry_type,entry_date,currency_code,amount,payment_method,cheque_status,person_name,beneficiary,expense_category,description,is_void').order('entry_date',{ascending:false}).limit(500);
  if(error){console.error(error);return}
  entries=data||[];renderBalances();renderLedger();renderRecent();
 }
@@ -128,6 +132,33 @@ function tableRows(rows,allowVoid=false){
 }
 function renderLedger(){let rows=[...entries];const f=$('fromDate').value,t=$('toDate').value;if(f)rows=rows.filter(e=>e.entry_date>=f);if(t)rows=rows.filter(e=>e.entry_date<=t);$('ledgerTable').innerHTML=tableRows(rows,true)}
 function renderRecent(){$('recent').innerHTML=tableRows(entries.slice(0,8),false)}
+
+function reportRows(){
+ const from=$('expenseReportFrom').value,to=$('expenseReportTo').value;
+ return entries.filter(e=>available(e)&&(!from||e.entry_date>=from)&&(!to||e.entry_date<=to));
+}
+function monthLabel(key){return key}
+function renderExpenseReport(){
+ const rows=reportRows().filter(e=>e.entry_type==='expense');
+ const totals=currencies.map(cur=>({cur,total:rows.filter(e=>e.currency_code===cur.code).reduce((s,e)=>s+Number(e.amount),0)}));
+ $('expenseReportSummary').innerHTML='<h4>إجمالي المصروفات حسب العملة</h4><table><thead><tr><th>العملة</th><th>إجمالي المصروفات</th></tr></thead><tbody>'+totals.map(x=>'<tr><td>'+x.cur.code+' — '+x.cur.name_ar+'</td><td>'+money(x.total)+'</td></tr>').join('')+'</tbody></table>';
+ const groups={};rows.forEach(e=>{const key=e.entry_date.slice(0,7)+' · '+e.currency_code;groups[key]=(groups[key]||0)+Number(e.amount)});
+ const keys=Object.keys(groups).sort();
+ $('expenseReportMonths').innerHTML='<h4>المصروفات الشهرية</h4>'+(keys.length?'<table><thead><tr><th>الشهر</th><th>العملة</th><th>الإجمالي</th></tr></thead><tbody>'+keys.map(k=>'<tr><td>'+k.split(' · ')[0]+'</td><td>'+k.split(' · ')[1]+'</td><td>'+money(groups[k])+'</td></tr>').join('')+'</tbody></table>':'<div class="empty">لا توجد مصروفات في الفترة المحددة</div>');
+}
+function renderFinancialReport(){
+ const rows=reportRows();
+ const totals=currencies.map(cur=>{
+  const deposits=rows.filter(e=>e.currency_code===cur.code&&e.entry_type==='deposit').reduce((s,e)=>s+Number(e.amount),0);
+  const expenses=rows.filter(e=>e.currency_code===cur.code&&e.entry_type==='expense').reduce((s,e)=>s+Number(e.amount),0);
+  return {cur,deposits,expenses,net:deposits-expenses};
+ });
+ $('financialReportSummary').innerHTML='<h4>ملخص الفترة حسب العملة</h4><table><thead><tr><th>العملة</th><th>الإيداعات المحصّلة</th><th>المصروفات</th><th>صافي الحركة</th></tr></thead><tbody>'+totals.map(x=>'<tr><td>'+x.cur.code+' — '+x.cur.name_ar+'</td><td>'+money(x.deposits)+'</td><td>'+money(x.expenses)+'</td><td>'+money(x.net)+'</td></tr>').join('')+'</tbody></table><div class="notice">الصكوك غير المحصّلة والحركات الملغاة مستبعدة من التقرير. صافي الحركة هو إيداعات الفترة ناقص مصروفات الفترة، وليس بالضرورة رصيد بداية الفترة.</div>';
+ const groups={};rows.forEach(e=>{const key=e.entry_date.slice(0,7)+' · '+e.currency_code;groups[key]=groups[key]||{d:0,x:0};groups[key][e.entry_type==='deposit'?'d':'x']+=Number(e.amount)});
+ const keys=Object.keys(groups).sort();
+ $('financialReportMonths').innerHTML='<h4>الحركة المالية الشهرية</h4>'+(keys.length?'<table><thead><tr><th>الشهر</th><th>العملة</th><th>الإيداعات</th><th>المصروفات</th><th>الصافي</th></tr></thead><tbody>'+keys.map(k=>'<tr><td>'+k.split(' · ')[0]+'</td><td>'+k.split(' · ')[1]+'</td><td>'+money(groups[k].d)+'</td><td>'+money(groups[k].x)+'</td><td>'+money(groups[k].d-groups[k].x)+'</td></tr>').join('')+'</tbody></table>':'<div class="empty">لا توجد حركات في الفترة المحددة</div>');
+}
+
 
 document.addEventListener('click',async event=>{
  const clearButton=event.target.closest('.clear-cheque');
@@ -168,8 +199,10 @@ document.addEventListener('click',async event=>{
 
 $('loginForm').addEventListener('submit',async e=>{e.preventDefault();msg('جارٍ التحقق...');const {data,error}=await db.auth.signInWithPassword({email:$('email').value,password:$('password').value});if(error){msg('تعذر تسجيل الدخول: '+error.message);return}await enterApp(data.user)});
 $('logout').onclick=async()=>{await db.auth.signOut();location.reload()};
-document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.querySelectorAll('.page').forEach(p=>p.classList.add('hidden'));$(b.dataset.page).classList.remove('hidden');$('pageTitle').textContent=b.textContent});
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.querySelectorAll('.page').forEach(p=>p.classList.add('hidden'));$(b.dataset.page).classList.remove('hidden');$('pageTitle').textContent=b.textContent;if(b.dataset.page==='expense-report')renderExpenseReport();if(b.dataset.page==='financial-report')renderFinancialReport()});
 $('filterLedger').onclick=renderLedger;
+$('runExpenseReport').onclick=renderExpenseReport;
+$('runFinancialReport').onclick=renderFinancialReport;
 $('depositForm').elements.entry_date.value=new Date(Date.now()+7200000).toISOString().slice(0,10);
 $('expenseForm').elements.entry_date.value=new Date(Date.now()+7200000).toISOString().slice(0,10);
 $('expenseForm').addEventListener('submit',async e=>{
