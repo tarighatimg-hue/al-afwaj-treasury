@@ -44,7 +44,7 @@ table{width:100%;border-collapse:collapse;min-width:720px}th,td{text-align:right
 </nav></aside><main>
 <div class="pagehead"><div><h2 id="pageTitle">لوحة الخزينة</h2><div class="sub">إدارة ومتابعة العمليات المالية للشركة</div></div><div class="actions no-print"><button class="btn gold" onclick="window.print()">طباعة الصفحة</button></div></div>
 <section id="dashboard" class="page"><div class="cards" id="currencyCards"><div class="card"><div class="k">جاري تحميل أرصدة العملات</div><div class="v">—</div></div></div><div class="panel"><h3>آخر حركات الخزينة</h3><div id="recent"></div></div></section>
-<section id="deposits" class="page hidden"><div class="panel"><h3>تسجيل إيداع جديد</h3><div class="notice">واجهة التسجيل جاهزة. لن يتم اعتماد أي حركة مالية قبل استكمال حماية الرصيد والتحقق من صلاحيات قاعدة البيانات.</div><form id="depositForm" class="form-grid">
+<section id="deposits" class="page hidden"><div class="panel"><h3>تسجيل إيداع جديد</h3><div class="notice">يُسجّل الإيداع باسم المحاسب الحالي. الصك يُسجّل بحالة «قيد التحصيل» ولا يدخل الرصيد المتاح إلا بعد تأكيد تحصيله.</div><form id="depositForm" class="form-grid">
 <div class="field"><label>اسم الشخص الذي سلّم المبلغ</label><input name="person_name" required></div>
 <div class="field"><label>التاريخ</label><input name="entry_date" type="date" required></div>
 <div class="field"><label>المبلغ</label><input name="amount" type="number" min="0.01" step="0.01" required></div>
@@ -52,7 +52,7 @@ table{width:100%;border-collapse:collapse;min-width:720px}th,td{text-align:right
 <div class="field"><label>طريقة الاستلام</label><select name="payment_method"><option value="cash">نقدي</option><option value="bank_transfer">تحويل مصرفي</option><option value="cheque">صك</option></select></div>
 <div class="field"><label>رقم الحوالة / الصك</label><input name="cheque_or_transfer_no"></div>
 <div class="field wide"><label>البيان / الملاحظات</label><textarea name="description" rows="2" required></textarea></div>
-<div class="wide"><button class="btn" disabled>سيتم تفعيل الحفظ بعد إكمال حماية العمليات</button></div></form></div></section>
+<div class="wide"><button class="btn" id="saveDepositButton" type="submit">حفظ الإيداع</button><div id="depositMsg" class="sub" role="status" style="margin-top:10px"></div></div></form></div></section>
 <section id="expenses" class="page hidden"><div class="panel"><h3>تسجيل مصروف جديد</h3><div class="notice">سيتم تفعيل الصرف بعد تركيب فحص رصيد العملة داخل قاعدة البيانات لمنع تجاوز الرصيد المتاح.</div><form class="form-grid">
 <div class="field"><label>المستفيد</label><input required></div><div class="field"><label>سبب الصرف</label><input required></div>
 <div class="field"><label>بند المصروف</label><input></div><div class="field"><label>المشروع / موقع العمل</label><input></div>
@@ -111,6 +111,38 @@ $('loginForm').addEventListener('submit',async e=>{e.preventDefault();msg('جا�
 $('logout').onclick=async()=>{await db.auth.signOut();location.reload()};
 document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.querySelectorAll('.page').forEach(p=>p.classList.add('hidden'));$(b.dataset.page).classList.remove('hidden');$('pageTitle').textContent=b.textContent});
 $('filterLedger').onclick=renderLedger;
+$('depositForm').elements.entry_date.value=new Date(Date.now()+7200000).toISOString().slice(0,10);
+$('depositForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const form=e.currentTarget, button=$('saveDepositButton'), status=$('depositMsg');
+ const v=Object.fromEntries(new FormData(form).entries());
+ const amount=Number(v.amount);
+ if(!Number.isFinite(amount)||amount<=0){status.textContent='أدخل مبلغاً أكبر من صفر.';return}
+ if(!v.person_name.trim()||!v.description.trim()){status.textContent='أكمل اسم المستلم/المسلّم والبيان.';return}
+ button.disabled=true;button.textContent='جارٍ حفظ الإيداع...';status.textContent='';
+ try{
+  const {data,error}=await db.rpc('create_treasury_deposit',{
+   p_person_name:v.person_name.trim(),
+   p_entry_date:v.entry_date,
+   p_amount:amount,
+   p_currency_code:v.currency_code,
+   p_payment_method:v.payment_method,
+   p_reference_no:v.cheque_or_transfer_no.trim()||null,
+   p_description:v.description.trim()
+  });
+  if(error)throw error;
+  const saved=Array.isArray(data)?data[0]:data;
+  status.textContent='تم حفظ الإيداع بنجاح. رقم المستند: '+(saved?.document_no??'—')+(saved?.cheque_status==='pending'?' — الصك قيد التحصيل.':'');
+  form.reset();
+  form.elements.entry_date.value=new Date(Date.now()+7200000).toISOString().slice(0,10);
+  await loadEntries();
+ }catch(err){
+  status.textContent='لم يتم حفظ الإيداع: '+(err.message||'حدث خطأ غير متوقع');
+ }finally{
+  button.disabled=false;button.textContent='حفظ الإيداع';
+ }
+});
+
 db.auth.getSession().then(({data})=>{if(data.session)enterApp(data.session.user)});
 </script>
 </body></html>
