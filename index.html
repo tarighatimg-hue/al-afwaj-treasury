@@ -107,7 +107,7 @@ async function loadProjects(){
 }
 let entries=[];
 async function loadEntries(){
- const {data,error}=await db.from('treasury_entries').select('document_no,entry_type,entry_date,currency_code,amount,payment_method,cheque_status,person_name,beneficiary,expense_category,description,is_void').order('entry_date',{ascending:false}).limit(500);
+ const {data,error}=await db.from('treasury_entries').select('document_no,entry_type,entry_date,currency_code,amount,payment_method,cheque_status,person_name,beneficiary,expense_category,description,project_id,invoice_no,is_void').order('entry_date',{ascending:false}).limit(500);
  if(error){console.error(error);return}
  entries=data||[];renderBalances();renderLedger();renderRecent();
 }
@@ -145,6 +145,9 @@ function renderExpenseReport(){
  const groups={};rows.forEach(e=>{const key=e.entry_date.slice(0,7)+' · '+e.currency_code;groups[key]=(groups[key]||0)+Number(e.amount)});
  const keys=Object.keys(groups).sort();
  $('expenseReportMonths').innerHTML='<h4>المصروفات الشهرية</h4>'+(keys.length?'<table><thead><tr><th>الشهر</th><th>العملة</th><th>الإجمالي</th></tr></thead><tbody>'+keys.map(k=>'<tr><td>'+k.split(' · ')[0]+'</td><td>'+k.split(' · ')[1]+'</td><td>'+money(groups[k])+'</td></tr>').join('')+'</tbody></table>':'<div class="empty">لا توجد مصروفات في الفترة المحددة</div>');
+ const paymentName={cash:'نقدي',bank_transfer:'تحويل مصرفي',cheque:'صك'};
+ const projectName=id=>projects.find(p=>p.id===id)?.name||'—';
+ $('expenseReportMonths').innerHTML+='<h4>تفاصيل عمليات الصرف</h4>'+(rows.length?'<table><thead><tr><th>رقم المستند</th><th>التاريخ</th><th>المستفيد</th><th>بند المصروف</th><th>سبب الصرف / البيان</th><th>المشروع</th><th>الفاتورة / الإيصال</th><th>طريقة الدفع</th><th>المبلغ</th><th>العملة</th></tr></thead><tbody>'+rows.slice().sort((a,b)=>b.entry_date.localeCompare(a.entry_date)||b.document_no-a.document_no).map(e=>'<tr><td>'+e.document_no+'</td><td>'+e.entry_date+'</td><td>'+(e.beneficiary||'—')+'</td><td>'+(e.expense_category||'—')+'</td><td>'+(e.description||'—')+'</td><td>'+projectName(e.project_id)+'</td><td>'+(e.invoice_no||'—')+'</td><td>'+(paymentName[e.payment_method]||e.payment_method||'—')+'</td><td>'+money(e.amount)+'</td><td>'+e.currency_code+'</td></tr>').join('')+'</tbody></table>':'<div class="empty">لا توجد تفاصيل مصروفات في الفترة المحددة</div>');
 }
 function renderFinancialReport(){
  const rows=reportRows();
