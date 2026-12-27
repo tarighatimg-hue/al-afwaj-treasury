@@ -204,10 +204,10 @@ async function loadCurrencies(){
 async function loadProjects(){
  const select=$('expenseProject');
  if(!select)return;
- const {data,error}=await db.from('projects').select('id,name').eq('is_active',true).order('name');
+ const {data,error}=await db.from('projects').select('id,name,location').eq('is_active',true).order('name');
  if(error){console.warn('تعذر تحميل المشاريع:',error.message);return}
  projects=data||[];
- select.innerHTML='<option value="">بدون تحديد مشروع</option>'+projects.map(p=>'<option value="'+p.id+'">'+p.name+'</option>').join('');
+ select.innerHTML='<option value="">بدون تحديد مشروع</option>'+projects.map(p=>'<option value="'+p.id+'">'+escapeHtml(p.name)+(p.location?' — '+escapeHtml(p.location):'')+'</option>').join('');
 }
 let entries=[];
 async function loadEntries(){
@@ -279,9 +279,9 @@ function printVoucher(documentNo){
  const isDeposit=e.entry_type==='deposit',type=isDeposit?'سند قبض':'سند صرف';
  const person=isDeposit?e.person_name:e.beneficiary;
  const method={cash:'نقدي',bank_transfer:'تحويل مصرفي',cheque:'صك'}[e.payment_method]||e.payment_method||'—';
- const project=projects.find(p=>p.id===e.project_id)?.name||'—';
+ const project=projects.find(p=>p.id===e.project_id)||null;
  const status=e.is_void?'ملغى':(e.payment_method==='cheque'?(e.cheque_status==='cleared'?'تم تحصيل الصك':'قيد التحصيل'):'معتمد');
- const rows=isDeposit?[['استلمنا من',person],['تاريخ القبض',e.entry_date],['طريقة الاستلام',method],['رقم الصك / الحوالة',e.reference_no||'—'],['البيان',e.description||'—']]:[['يصرف إلى',person],['تاريخ الصرف',e.entry_date],['بند المصروف',e.expense_category||'—'],['المشروع / موقع العمل',project],['رقم الفاتورة / الإيصال',e.invoice_no||'—'],['طريقة الدفع',method],['رقم الصك / الحوالة',e.reference_no||'—'],['البيان / سبب الصرف',e.description||'—']];
+ const rows=isDeposit?[['استلمنا من',person],['تاريخ القبض',e.entry_date],['طريقة الاستلام',method],['رقم الصك / الحوالة',e.reference_no||'—'],['البيان',e.description||'—']]:[['يصرف إلى',person],['تاريخ الصرف',e.entry_date],['بند المصروف',e.expense_category||'—'],['المشروع',project?.name||'—'],['المنطقة / موقع العمل',project?.location||'—'],['رقم الفاتورة / الإيصال',e.invoice_no||'—'],['طريقة الدفع',method],['رقم الصك / الحوالة',e.reference_no||'—'],['البيان / سبب الصرف',e.description||'—']];
  const w=window.open('','_blank','width=900,height=760');
  if(!w){alert('المتصفح منع نافذة الطباعة. اسمح بالنوافذ المنبثقة لهذا الموقع ثم أعد المحاولة.');return}
  const detailRows=rows.map(([k,v])=>'<div class="detail"><b>'+escapeHtml(k)+'</b><span>'+escapeHtml(v)+'</span></div>').join('');
@@ -318,8 +318,8 @@ function renderExpenseReport(){
  const keys=Object.keys(groups).sort();
  $('expenseReportMonths').innerHTML='<h4>المصروفات الشهرية</h4>'+(keys.length?'<table><thead><tr><th>الشهر</th><th>العملة</th><th>الإجمالي</th></tr></thead><tbody>'+keys.map(k=>'<tr><td>'+k.split(' · ')[0]+'</td><td>'+k.split(' · ')[1]+'</td><td>'+money(groups[k])+'</td></tr>').join('')+'</tbody></table>':'<div class="empty">لا توجد مصروفات في الفترة المحددة</div>');
  const paymentName={cash:'نقدي',bank_transfer:'تحويل مصرفي',cheque:'صك'};
- const projectName=id=>projects.find(p=>p.id===id)?.name||'—';
- $('expenseReportMonths').innerHTML+='<h4>تفاصيل عمليات الصرف</h4>'+(rows.length?'<table class="expense-details-table"><thead><tr><th>رقم المستند</th><th>التاريخ</th><th>المستفيد</th><th>بند المصروف</th><th>سبب الصرف / البيان</th><th>المشروع</th><th>الفاتورة / الإيصال</th><th>طريقة الدفع</th><th>المبلغ</th><th>العملة</th></tr></thead><tbody>'+rows.slice().sort((a,b)=>b.entry_date.localeCompare(a.entry_date)||b.document_no-a.document_no).map(e=>'<tr><td>'+e.document_no+'</td><td>'+e.entry_date+'</td><td>'+(e.beneficiary||'—')+'</td><td>'+(e.expense_category||'—')+'</td><td>'+(e.description||'—')+'</td><td>'+projectName(e.project_id)+'</td><td>'+(e.invoice_no||'—')+'</td><td>'+(paymentName[e.payment_method]||e.payment_method||'—')+'</td><td>'+money(e.amount)+'</td><td>'+e.currency_code+'</td></tr>').join('')+'</tbody></table>':'<div class="empty">لا توجد تفاصيل مصروفات في الفترة المحددة</div>');
+ const projectInfo=id=>{const p=projects.find(x=>x.id===id);return p?(p.name||'—')+(p.location?' — '+p.location:''):'—';};
+ $('expenseReportMonths').innerHTML+='<h4>تفاصيل عمليات الصرف</h4>'+(rows.length?'<table class="expense-details-table"><thead><tr><th>رقم المستند</th><th>التاريخ</th><th>المستفيد</th><th>بند المصروف</th><th>سبب الصرف / البيان</th><th>المشروع / المنطقة</th><th>الفاتورة / الإيصال</th><th>طريقة الدفع</th><th>المبلغ</th><th>العملة</th></tr></thead><tbody>'+rows.slice().sort((a,b)=>b.entry_date.localeCompare(a.entry_date)||b.document_no-a.document_no).map(e=>'<tr><td>'+e.document_no+'</td><td>'+e.entry_date+'</td><td>'+(e.beneficiary||'—')+'</td><td>'+(e.expense_category||'—')+'</td><td>'+(e.description||'—')+'</td><td>'+escapeHtml(projectInfo(e.project_id))+'</td><td>'+(e.invoice_no||'—')+'</td><td>'+(paymentName[e.payment_method]||e.payment_method||'—')+'</td><td>'+money(e.amount)+'</td><td>'+e.currency_code+'</td></tr>').join('')+'</tbody></table>':'<div class="empty">لا توجد تفاصيل مصروفات في الفترة المحددة</div>');
 }
 function renderFinancialReport(){
  const rows=reportRows('financial');
