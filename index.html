@@ -5,37 +5,90 @@
 <title>شركة الأفواج | نظام إدارة خزينة الشركة</title>
 <style>
 :root{--navy:#101d30;--navy2:#172b43;--red:#bd3439;--gold:#c8a45d;--bg:#eef1f5;--ink:#172235;--muted:#7b8797;--line:#e2e7ee;--white:#fff}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Tahoma,Arial,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:"Cairo","Segoe UI",Tahoma,Arial,sans-serif;font-size:15px;line-height:1.65}
 button,input,select,textarea{font:inherit}button{cursor:pointer}
+.mark{overflow:hidden}
+.brand-logo{width:54px;height:54px;display:block;flex:0 0 auto}
+.login-logo{width:108px;height:92px;display:block;margin:0 auto 12px}
+body,button,input,select,textarea{letter-spacing:0}
+
 .login-wrap{min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 20% 15%,#263d57,var(--navy) 60%)}
 .login-card{width:min(440px,100%);background:#fff;border-radius:18px;padding:34px;box-shadow:0 25px 70px #0005;text-align:center}
 .mark{width:78px;height:78px;margin:0 auto 16px;border:2px solid var(--gold);border-radius:18px;display:grid;place-items:center;color:var(--gold);font-size:30px;font-weight:bold;background:var(--navy)}
-.login-card h1{font-size:21px;margin:8px 0;color:var(--navy)}.login-card p{color:var(--muted);font-size:13px;margin-bottom:25px}
+.login-card h1{font-size:23px;margin:8px 0;color:var(--navy);font-weight:800}.login-card p{color:var(--muted);font-size:15px;margin-bottom:25px}
 .field{display:grid;gap:7px;text-align:right;margin:13px 0}.field label{font-size:13px;font-weight:bold}.field input,.field select,.field textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:9px;background:#fff;outline:none}.field input:focus,.field select:focus{border-color:var(--gold)}
 .btn{border:0;border-radius:9px;padding:11px 17px;background:var(--red);color:white;font-weight:bold}.btn.secondary{background:var(--navy2)}.btn.gold{background:var(--gold);color:var(--navy)}.btn:disabled{opacity:.5;cursor:not-allowed}
 #app{display:none;min-height:100vh}.top{background:var(--navy);color:white;padding:18px 26px;display:flex;align-items:center;justify-content:space-between;gap:18px;border-bottom:3px solid var(--red)}
-.brand{display:flex;align-items:center;gap:13px}.brand .mark{width:48px;height:48px;margin:0;border-radius:12px;font-size:21px}.brand h1{font-size:18px;margin:0}.brand small{display:block;color:#c9d1dc;margin-top:5px}
+.brand{display:flex;align-items:center;gap:13px}.brand .mark{width:60px;height:60px;margin:0;border-radius:12px;font-size:21px}.brand h1{font-size:21px;margin:0;font-weight:800}.brand small{display:block;color:#c9d1dc;margin-top:5px;font-size:14px}
 .shell{display:grid;grid-template-columns:245px 1fr;min-height:calc(100vh - 87px)}aside{background:var(--navy2);padding:20px 13px;color:#fff}.nav{display:grid;gap:7px}.nav button{border:0;text-align:right;background:transparent;color:#d5deea;padding:13px;border-radius:9px}.nav button.active,.nav button:hover{background:#ffffff18;color:#fff;border-right:3px solid var(--gold)}
 main{padding:26px;min-width:0}.pagehead{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:22px}.pagehead h2{margin:0;font-size:22px}.sub{color:var(--muted);font-size:13px;margin-top:7px}
-.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.card{background:#fff;border:1px solid var(--line);border-radius:13px;padding:18px;box-shadow:0 4px 15px #17223508}.card .k{font-size:13px;color:var(--muted)}.card .v{font-size:25px;font-weight:bold;margin-top:12px;color:var(--navy)}.card .currency{font-size:12px;color:var(--muted);margin-top:5px}
-.panel{background:#fff;border:1px solid var(--line);border-radius:13px;padding:18px;margin-top:18px;overflow:auto}.panel h3{margin:0 0 15px;font-size:16px}
-table{width:100%;border-collapse:collapse;min-width:720px}th,td{text-align:right;padding:12px 10px;border-bottom:1px solid var(--line);font-size:13px}th{background:#f7f8fa;color:#596579}
-.empty{text-align:center;color:var(--muted);padding:28px}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 14px}.wide{grid-column:1/-1}.notice{padding:12px;border-radius:9px;background:#fff5e4;color:#79551d;font-size:13px;line-height:1.7;margin:12px 0}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.card{background:#fff;border:1px solid var(--line);border-radius:13px;padding:18px;box-shadow:0 4px 15px #17223508}.card .k{font-size:14px;color:var(--muted);font-weight:600}.card .v{font-size:28px;font-weight:800;margin-top:12px;color:var(--navy)}.card .currency{font-size:13px;color:var(--muted);margin-top:5px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:13px;padding:18px;margin-top:18px;overflow:auto}.panel h3{margin:0 0 15px;font-size:19px;font-weight:800}
+table{width:100%;border-collapse:collapse;min-width:720px}th,td{text-align:right;padding:13px 11px;border-bottom:1px solid var(--line);font-size:14px;line-height:1.6}th{background:#f7f8fa;color:#596579}
+.empty{text-align:center;color:var(--muted);padding:28px}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 14px}.wide{grid-column:1/-1}.notice{padding:13px;border-radius:9px;background:#fff5e4;color:#79551d;font-size:14px;line-height:1.9;margin:12px 0}
 .hidden{display:none!important}.status{font-size:12px;padding:5px 9px;border-radius:20px;background:#edf2f7;color:#526175}.danger{color:var(--red)}.actions{display:flex;gap:8px;flex-wrap:wrap}
 @media(max-width:850px){.shell{grid-template-columns:1fr}aside{padding:9px}.nav{display:flex;overflow:auto}.nav button{white-space:nowrap}.cards{grid-template-columns:1fr 1fr}main{padding:16px}.top{padding:14px}.form-grid{grid-template-columns:1fr}}
 @media(max-width:520px){.cards{grid-template-columns:1fr}.brand h1{font-size:14px}.pagehead{align-items:flex-start;flex-direction:column}}
-@media print{aside,.top .actions,.no-print{display:none!important}.shell{display:block}main{padding:0}.panel,.card{box-shadow:none;break-inside:avoid}body{background:#fff}}
+@page{size:A4 portrait;margin:14mm 13mm}
+@media print{
+ html,body{background:#fff!important;color:#111!important;font-family:"Cairo","Segoe UI",Tahoma,Arial,sans-serif!important;font-size:12pt!important;line-height:1.55!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ aside,.top .actions,.no-print,#login{display:none!important}
+ #app{display:block!important;min-height:0!important}
+ .top{display:flex!important;background:#fff!important;color:#101d30!important;border-bottom:2px solid #bd3439!important;padding:0 0 9mm!important;margin-bottom:7mm!important}
+ .brand h1{font-size:19pt!important;color:#101d30!important}
+ .brand small{font-size:11pt!important;color:#4c5969!important}
+ .brand .mark{border:0!important;background:#101d30!important}
+ .brand-logo{width:20mm!important;height:20mm!important}
+ .shell{display:block!important;min-height:0!important}
+ main{padding:0!important}
+ .pagehead{margin:0 0 6mm!important}
+ .pagehead h2{font-size:17pt!important;color:#101d30!important}
+ .sub{font-size:10pt!important;color:#555!important}
+ .panel,.card{box-shadow:none!important;border:1px solid #d6dbe2!important;border-radius:4px!important;padding:5mm!important;margin:0 0 5mm!important;overflow:visible!important;break-inside:avoid}
+ .panel h3{font-size:14pt!important;margin-bottom:4mm!important}
+ h4{font-size:12pt!important;margin:5mm 0 2mm!important}
+ table{width:100%!important;min-width:0!important;border-collapse:collapse!important;table-layout:auto!important}
+ th,td{font-size:9.5pt!important;padding:2.3mm 1.7mm!important;line-height:1.45!important;overflow-wrap:anywhere!important;color:#111!important}
+ th{background:#edf1f5!important;font-weight:700!important}
+ tr{break-inside:avoid!important}
+ .notice{font-size:9.5pt!important;padding:3mm!important}
+ .empty{font-size:10pt!important}
+ a{color:inherit!important;text-decoration:none!important}
+ footer,.site-credit,.personal-link,[class*="github"],[id*="github"]{display:none!important}
+}
 </style>
 </head>
 <body>
 <section id="login" class="login-wrap"><div class="login-card">
-<div class="mark">أ</div><h1>شركة الأفواج للمقاولات العامة</h1><p>نظام إدارة خزينة الشركة · دخول المحاسب</p>
+<svg class="brand-logo" viewBox="0 0 120 100" role="img" aria-label="شعار شركة الأفواج: حفّار ومبنى ورافعة">
+ <path d="M8 88H112" stroke="#c8a45d" stroke-width="4" stroke-linecap="round"/>
+ <path d="M68 88V42H96V88M73 49H91M73 58H91M73 67H91M73 76H91" fill="none" stroke="#fff" stroke-width="3"/>
+ <path d="M84 42V20H103V42M84 25H103M89 20V13H99V20" fill="none" stroke="#bd3439" stroke-width="3"/>
+ <path d="M12 78H53L61 88H8Z" fill="#c8a45d"/>
+ <path d="M22 76L31 56L47 50L58 57L54 65L40 61L33 77Z" fill="#bd3439" stroke="#fff" stroke-width="2"/>
+ <path d="M44 53L58 35L73 17L80 20L65 44L56 62" fill="none" stroke="#c8a45d" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+ <path d="M77 18L91 8L97 12L82 25" fill="none" stroke="#c8a45d" stroke-width="5" stroke-linecap="round"/>
+ <path d="M19 88A12 12 0 1 0 43 88M32 88A12 12 0 1 0 56 88" fill="#101d30" stroke="#fff" stroke-width="4"/>
+ <path d="M7 20H54M43 20V12M43 12H49" stroke="#bd3439" stroke-width="3" stroke-linecap="round"/>
+ <path d="M49 12L63 25" stroke="#bd3439" stroke-width="2"/>
+ </svg><h1>شركة الأفواج للمقاولات العامة</h1><p>نظام إدارة خزينة الشركة · دخول المحاسب</p>
 <form id="loginForm"><div class="field"><label>البريد الإلكتروني</label><input id="email" type="email" required autocomplete="username" placeholder="accountant@company.com"></div>
 <div class="field"><label>كلمة المرور</label><input id="password" type="password" required autocomplete="current-password" placeholder="••••••••"></div>
 <button class="btn" style="width:100%;margin-top:10px">تسجيل الدخول</button><div id="loginMsg" class="sub" role="status"></div></form>
 </div></section>
 <div id="app">
-<header class="top"><div class="brand"><div class="mark">أ</div><div><h1>شركة الأفواج للمقاولات العامة</h1><small>نظام إدارة خزينة الشركة</small></div></div><div class="actions"><span id="userName" class="status">المحاسب</span><button class="btn secondary" id="logout">تسجيل الخروج</button></div></header>
+<header class="top"><div class="brand"><div class="mark"><svg class="brand-logo" viewBox="0 0 120 100" role="img" aria-label="شعار شركة الأفواج: حفّار ومبنى ورافعة">
+ <path d="M8 88H112" stroke="#c8a45d" stroke-width="4" stroke-linecap="round"/>
+ <path d="M68 88V42H96V88M73 49H91M73 58H91M73 67H91M73 76H91" fill="none" stroke="#fff" stroke-width="3"/>
+ <path d="M84 42V20H103V42M84 25H103M89 20V13H99V20" fill="none" stroke="#bd3439" stroke-width="3"/>
+ <path d="M12 78H53L61 88H8Z" fill="#c8a45d"/>
+ <path d="M22 76L31 56L47 50L58 57L54 65L40 61L33 77Z" fill="#bd3439" stroke="#fff" stroke-width="2"/>
+ <path d="M44 53L58 35L73 17L80 20L65 44L56 62" fill="none" stroke="#c8a45d" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+ <path d="M77 18L91 8L97 12L82 25" fill="none" stroke="#c8a45d" stroke-width="5" stroke-linecap="round"/>
+ <path d="M19 88A12 12 0 1 0 43 88M32 88A12 12 0 1 0 56 88" fill="#101d30" stroke="#fff" stroke-width="4"/>
+ <path d="M7 20H54M43 20V12M43 12H49" stroke="#bd3439" stroke-width="3" stroke-linecap="round"/>
+ <path d="M49 12L63 25" stroke="#bd3439" stroke-width="2"/>
+ </svg></div><div><h1>شركة الأفواج للمقاولات العامة</h1><small>نظام إدارة خزينة الشركة</small></div></div><div class="actions"><span id="userName" class="status">المحاسب</span><button class="btn secondary" id="logout">تسجيل الخروج</button></div></header>
 <div class="shell"><aside><nav class="nav" id="nav">
 <button class="active" data-page="dashboard">لوحة الخزينة</button>
 <button data-page="deposits">إيداعات الخزينة</button><button data-page="expenses">مصروفات الخزينة</button>
