@@ -517,17 +517,7 @@ function printVoucher(documentNo){
  '<section class="details">'+detailRows+'</section><section class="amount"><small>المبلغ الإجمالي</small><strong>'+money(e.amount)+' '+escapeHtml(e.currency_code)+'</strong><div class="words">'+escapeHtml(amountInWords(e.amount,e.currency_code))+'</div></section>'+
  '<div class="status">حالة المستند: '+escapeHtml(status)+'</div><section class="signatures"><div class="sign">إعداد المحاسب</div><div class="sign">توقيع المستلم</div><div class="sign">اعتماد الإدارة</div></section>'+
  '<footer class="foot">شركة الأفواج للمقاولات العامة — '+type+' رقم '+escapeHtml(e.document_no)+'</footer><div class="controls"><button onclick="window.print()">طباعة السند</button></div>'+
- '<script>window.onload=()=>setTimeout(()=>window.print(),350);window.onafterprint=()=>setTimeout(()=>window.close(),500);<\/script>
-<script>
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').catch(error => {
-      console.warn('تعذر تسجيل خدمة التطبيق:', error);
-    });
-  });
-}
-</script>
-</body></html>';
+ '<script>window.onload=()=>setTimeout(()=>window.print(),350);window.onafterprint=()=>setTimeout(()=>window.close(),500);<\\/script></body></html>';
  w.document.open();w.document.write(html);w.document.close();
 }
 
@@ -691,5 +681,12 @@ $('depositForm').addEventListener('submit',async e=>{
 });
 
 db.auth.getSession().then(({data})=>{if(data.session)enterApp(data.session.user)});
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(error => console.warn('تعذر تسجيل خدمة التطبيق:', error));
+  });
+}
 </script>
 </body></html>
