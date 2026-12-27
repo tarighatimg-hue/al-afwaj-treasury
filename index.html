@@ -165,6 +165,41 @@ tbody tr:hover td{background:#34252a}
  table{min-width:640px}
 }
 
+
+/* Refined company header and page print action */
+@media screen{
+ .top{min-height:98px;padding:16px 30px;align-items:center;gap:24px}
+ .brand{gap:16px;align-items:center}
+ .brand .mark{width:64px;height:64px;flex:0 0 64px;border-radius:14px;display:grid;place-items:center}
+ .brand-logo{width:58px;height:50px}
+ .brand h1{
+  margin:0;font-family:"Tahoma","Segoe UI",Arial,sans-serif;
+  font-size:23px;font-weight:800;line-height:1.55;letter-spacing:0;
+  color:#fff;text-shadow:0 1px 1px #0006
+ }
+ .brand small{font-family:"Tahoma","Segoe UI",Arial,sans-serif;font-size:14px;font-weight:500;line-height:1.6;color:#cbd2da;margin-top:3px}
+ .header-actions{display:flex;align-items:center;justify-content:flex-end;gap:11px;flex-wrap:nowrap}
+ .user-badge{min-height:42px;display:inline-flex;align-items:center;justify-content:center;padding:8px 16px;
+  border-radius:10px;background:#242b33;border:1px solid #5a626c;color:#f2d7d9;
+  font-family:"Tahoma","Segoe UI",Arial,sans-serif;font-size:14px;font-weight:750;white-space:nowrap
+ }
+ .logout-btn{min-height:43px;padding:10px 17px;white-space:nowrap;border-radius:10px}
+ .pagehead{align-items:center;gap:18px}
+ #pageTitle{font-family:"Tahoma","Segoe UI",Arial,sans-serif;font-size:24px;font-weight:800;line-height:1.55;color:#fff}
+ .pagehead>.actions{flex:0 0 auto}
+ .pagehead>.actions .btn{min-width:145px;min-height:44px;padding:10px 18px;font-size:15px;border-radius:10px}
+}
+@media(max-width:700px){
+ .top{align-items:flex-start;flex-wrap:wrap;padding:14px 16px}
+ .brand{width:100%}
+ .brand h1{font-size:19px}
+ .header-actions{width:100%;justify-content:flex-start;padding-right:2px}
+ .user-badge{flex:1}
+ .logout-btn{flex:0 0 auto}
+ .pagehead{align-items:flex-start}
+ #pageTitle{font-size:21px}
+}
+
 @page{size:A4 portrait;margin:8mm 8mm}
 @media print{
  @page{size:A4 portrait!important;margin:8mm!important}
@@ -275,7 +310,7 @@ tbody tr:hover td{background:#34252a}
  <circle cx="19" cy="117" r="5" fill="#101d30" stroke="#fff" stroke-width="2"/><circle cx="50" cy="117" r="5" fill="#101d30" stroke="#fff" stroke-width="2"/>
  <path d="M7 12H102" stroke="#bd3439" stroke-width="3" stroke-linecap="round"/>
  <path d="M94 12V19M89 19H99" stroke="#c8a45d" stroke-width="3"/>
- </svg></div><div><h1>شركة الأفواج للمقاولات العامة</h1><small>نظام إدارة خزينة الشركة</small></div></div><div class="actions"><span id="userName" class="status">المحاسب</span><button class="btn secondary" id="logout">تسجيل الخروج</button></div></header>
+ </svg></div><div><h1>شركة الأفواج للمقاولات العامة</h1><small>نظام إدارة خزينة الشركة</small></div></div><div class="actions header-actions"><span id="userName" class="status user-badge">المحاسب</span><button class="btn secondary logout-btn" id="logout">تسجيل الخروج</button></div></header>
 <div class="shell"><aside><nav class="nav" id="nav">
 <button class="active" data-page="dashboard">لوحة الخزينة</button>
 <button data-page="deposits">إيداعات الخزينة</button><button data-page="expenses">مصروفات الخزينة</button>
