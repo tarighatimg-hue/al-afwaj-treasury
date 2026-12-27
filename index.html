@@ -118,10 +118,33 @@ function renderBalances(){
 }
 function tableRows(rows){
  if(!rows.length)return '<div class="empty">لا توجد حركات مسجلة حتى الآن</div>';
- return '<table><thead><tr><th>رقم المستند</th><th>التاريخ</th><th>النوع</th><th>البيان</th><th>العملة</th><th>المبلغ</th><th>الحالة</th></tr></thead><tbody>'+rows.map(e=>'<tr><td>'+e.document_no+'</td><td>'+e.entry_date+'</td><td>'+(e.entry_type==='deposit'?'إيداع':'مصروف')+'</td><td>'+((e.person_name||e.beneficiary||'')+' · '+(e.description||''))+'</td><td>'+e.currency_code+'</td><td>'+money(e.amount)+'</td><td>'+(e.is_void?'ملغاة':(e.payment_method==='cheque'&&e.cheque_status!=='cleared'?'صك غير محصّل':'معتمدة'))+'</td></tr>').join('')+'</tbody></table>';
+ return '<table><thead><tr><th>رقم المستند</th><th>التاريخ</th><th>النوع</th><th>البيان</th><th>العملة</th><th>المبلغ</th><th>الحالة</th><th class="no-print">الإجراء</th></tr></thead><tbody>'+rows.map(e=>{
+  const pendingCheque=!e.is_void&&e.entry_type==='deposit'&&e.payment_method==='cheque'&&e.cheque_status==='pending';
+  const state=e.is_void?'ملغاة':(pendingCheque?'صك قيد التحصيل':(e.payment_method==='cheque'&&e.cheque_status==='cleared'?'صك تم تحصيله':'معتمدة'));
+  const action=pendingCheque?'<button class="btn gold clear-cheque no-print" data-document="'+e.document_no+'">تأكيد تحصيل الصك</button>':'—';
+  return '<tr><td>'+e.document_no+'</td><td>'+e.entry_date+'</td><td>'+(e.entry_type==='deposit'?'إيداع':'مصروف')+'</td><td>'+((e.person_name||e.beneficiary||'')+' · '+(e.description||''))+'</td><td>'+e.currency_code+'</td><td>'+money(e.amount)+'</td><td>'+state+'</td><td class="no-print">'+action+'</td></tr>';
+ }).join('')+'</tbody></table>';
 }
 function renderLedger(){let rows=[...entries];const f=$('fromDate').value,t=$('toDate').value;if(f)rows=rows.filter(e=>e.entry_date>=f);if(t)rows=rows.filter(e=>e.entry_date<=t);$('ledgerTable').innerHTML=tableRows(rows)}
 function renderRecent(){$('recent').innerHTML=tableRows(entries.slice(0,8))}
+
+document.addEventListener('click',async event=>{
+ const button=event.target.closest('.clear-cheque');
+ if(!button)return;
+ const documentNo=Number(button.dataset.document);
+ if(!Number.isInteger(documentNo)||!confirm('هل تؤكد أن الصك رقم '+documentNo+' تم تحصيله فعلياً وأصبح المبلغ متاحاً في الخزينة؟'))return;
+ button.disabled=true;button.textContent='جارٍ التأكيد...';
+ try{
+  const {data,error}=await db.rpc('clear_treasury_cheque',{p_document_no:documentNo});
+  if(error)throw error;
+  await loadEntries();
+  alert('تم تأكيد تحصيل الصك رقم '+documentNo+' وتحديث رصيد الخزينة.');
+ }catch(err){
+  alert('تعذر تأكيد تحصيل الصك: '+(err.message||'حدث خطأ غير متوقع'));
+  button.disabled=false;button.textContent='تأكيد تحصيل الصك';
+ }
+});
+
 $('loginForm').addEventListener('submit',async e=>{e.preventDefault();msg('جارٍ التحقق...');const {data,error}=await db.auth.signInWithPassword({email:$('email').value,password:$('password').value});if(error){msg('تعذر تسجيل الدخول: '+error.message);return}await enterApp(data.user)});
 $('logout').onclick=async()=>{await db.auth.signOut();location.reload()};
 document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.querySelectorAll('.page').forEach(p=>p.classList.add('hidden'));$(b.dataset.page).classList.remove('hidden');$('pageTitle').textContent=b.textContent});
