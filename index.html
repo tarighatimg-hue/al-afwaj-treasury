@@ -204,8 +204,22 @@ $('loginForm').addEventListener('submit',async e=>{e.preventDefault();msg('جا�
 $('logout').onclick=async()=>{await db.auth.signOut();location.reload()};
 document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.querySelectorAll('.page').forEach(p=>p.classList.add('hidden'));$(b.dataset.page).classList.remove('hidden');$('pageTitle').textContent=b.textContent;if(b.dataset.page==='expense-report')renderExpenseReport();if(b.dataset.page==='financial-report')renderFinancialReport()});
 $('filterLedger').onclick=renderLedger;
-$('runExpenseReport').onclick=renderExpenseReport;
-$('runFinancialReport').onclick=renderFinancialReport;
+$('runExpenseReport').addEventListener('click',e=>{
+ e.preventDefault();
+ try{
+  renderExpenseReport();
+  const from=$('expenseReportFrom').value||'بداية السجل',to=$('expenseReportTo').value||'حتى آخر حركة';
+  $('expenseReportSummary').insertAdjacentHTML('afterbegin','<div class="notice">تم تحديث التقرير للفترة من '+from+' إلى '+to+'.</div>');
+ }catch(err){$('expenseReportSummary').innerHTML='<div class="notice danger">تعذر عرض التقرير: '+(err.message||'خطأ غير معروف')+'</div>';}
+});
+$('runFinancialReport').addEventListener('click',e=>{
+ e.preventDefault();
+ try{
+  renderFinancialReport();
+  const from=$('financialReportFrom').value||'بداية السجل',to=$('financialReportTo').value||'حتى آخر حركة';
+  $('financialReportSummary').insertAdjacentHTML('afterbegin','<div class="notice">تم تحديث التقرير للفترة من '+from+' إلى '+to+'.</div>');
+ }catch(err){$('financialReportSummary').innerHTML='<div class="notice danger">تعذر عرض التقرير: '+(err.message||'خطأ غير معروف')+'</div>';}
+});
 $('depositForm').elements.entry_date.value=new Date(Date.now()+7200000).toISOString().slice(0,10);
 $('expenseForm').elements.entry_date.value=new Date(Date.now()+7200000).toISOString().slice(0,10);
 $('expenseForm').addEventListener('submit',async e=>{
