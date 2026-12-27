@@ -202,9 +202,22 @@ async function loadProjects(){
 }
 let entries=[];
 async function loadEntries(){
- const {data,error}=await db.from('treasury_entries').select('document_no,entry_type,entry_date,currency_code,amount,payment_method,cheque_status,person_name,beneficiary,expense_category,description,project_id,invoice_no,is_void').order('entry_date',{ascending:false}).limit(500);
- if(error){console.error(error);return}
- entries=data||[];renderBalances();renderLedger();renderRecent();
+ const pageSize=1000;
+ let offset=0;
+ const allEntries=[];
+ while(true){
+  const {data,error}=await db.from('treasury_entries')
+   .select('document_no,entry_type,entry_date,currency_code,amount,payment_method,cheque_status,person_name,beneficiary,expense_category,description,project_id,invoice_no,is_void')
+   .order('document_no',{ascending:true})
+   .range(offset,offset+pageSize-1);
+  if(error){console.error('تعذر تحميل حركات الخزينة:',error);alert('تعذر تحميل سجل الخزينة بالكامل: '+error.message);return}
+  const batch=data||[];
+  allEntries.push(...batch);
+  if(batch.length<pageSize)break;
+  offset+=pageSize;
+ }
+ entries=allEntries.sort((a,b)=>b.entry_date.localeCompare(a.entry_date)||Number(b.document_no)-Number(a.document_no));
+ renderBalances();renderLedger();renderRecent();
 }
 function available(e){return !e.is_void && !(e.payment_method==='cheque'&&e.cheque_status!=='cleared')}
 function balances(){
