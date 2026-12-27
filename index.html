@@ -29,9 +29,10 @@ table{width:100%;border-collapse:collapse;min-width:720px}th,td{text-align:right
 .hidden{display:none!important}.status{font-size:12px;padding:5px 9px;border-radius:20px;background:#edf2f7;color:#526175}.danger{color:var(--red)}.actions{display:flex;gap:8px;flex-wrap:wrap}
 @media(max-width:850px){.shell{grid-template-columns:1fr}aside{padding:9px}.nav{display:flex;overflow:auto}.nav button{white-space:nowrap}.cards{grid-template-columns:1fr 1fr}main{padding:16px}.top{padding:14px}.form-grid{grid-template-columns:1fr}}
 @media(max-width:520px){.cards{grid-template-columns:1fr}.brand h1{font-size:14px}.pagehead{align-items:flex-start;flex-direction:column}}
-@page{size:A4 landscape;margin:9mm 9mm}
+@page{size:A4 portrait;margin:8mm 8mm}
 @media print{
- html,body{background:#fff!important;color:#111!important;font-family:"Cairo","Segoe UI",Tahoma,Arial,sans-serif!important;font-size:12pt!important;line-height:1.55!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ @page{size:A4 portrait!important;margin:8mm!important}
+ html,body{width:auto!important;min-width:0!important;background:#fff!important;color:#111!important;font-family:"Cairo","Segoe UI",Tahoma,Arial,sans-serif!important;font-size:10pt!important;line-height:1.45!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
  aside,.top .actions,.no-print,#login{display:none!important}
  #app{display:block!important;min-height:0!important}
  .top{display:flex!important;background:#fff!important;color:#101d30!important;border-bottom:2px solid #bd3439!important;padding:0 0 9mm!important;margin-bottom:7mm!important}
@@ -44,13 +45,13 @@ table{width:100%;border-collapse:collapse;min-width:720px}th,td{text-align:right
  .pagehead{margin:0 0 6mm!important}
  .pagehead h2{font-size:17pt!important;color:#101d30!important}
  .sub{font-size:10pt!important;color:#555!important}
- .panel,.card{box-shadow:none!important;border:1px solid #d6dbe2!important;border-radius:4px!important;padding:5mm!important;margin:0 0 5mm!important;overflow:visible!important;break-inside:avoid}
+ .panel,.card{box-shadow:none!important;border:1px solid #d6dbe2!important;border-radius:4px!important;padding:3mm!important;margin:0 0 3mm!important;overflow:visible!important;break-inside:auto!important;page-break-inside:auto!important}
  .panel h3{font-size:14pt!important;margin-bottom:4mm!important}
  h4{font-size:12pt!important;margin:5mm 0 2mm!important}
- table{width:100%!important;min-width:0!important;border-collapse:collapse!important;table-layout:fixed!important}
+ table{width:100%!important;min-width:0!important;max-width:100%!important;border-collapse:collapse!important;table-layout:fixed!important}
  thead{display:table-header-group!important}
  tfoot{display:table-footer-group!important}
- th,td{font-size:8.2pt!important;padding:1.5mm 1mm!important;line-height:1.35!important;overflow-wrap:anywhere!important;word-break:normal!important;white-space:normal!important;color:#111!important}
+ th,td{font-size:7.2pt!important;padding:1mm .7mm!important;line-height:1.25!important;overflow-wrap:anywhere!important;word-break:normal!important;white-space:normal!important;color:#111!important}
  th{background:#edf1f5!important;font-weight:700!important}
  tr{break-inside:avoid!important;page-break-inside:avoid!important}
  .panel{break-inside:auto!important;page-break-inside:auto!important}
@@ -65,7 +66,17 @@ table{width:100%;border-collapse:collapse;min-width:720px}th,td{text-align:right
  .expense-details-table th:nth-child(9),.expense-details-table td:nth-child(9){width:11%;font-weight:700!important;white-space:nowrap!important}
  .expense-details-table th:nth-child(10),.expense-details-table td:nth-child(10){width:7%;white-space:nowrap!important}
  .expense-details-table{table-layout:fixed!important}
- .expense-details-table th,.expense-details-table td{font-size:7.7pt!important;padding:1.3mm .8mm!important}
+ .expense-details-table th,.expense-details-table td{font-size:6.1pt!important;padding:.7mm .45mm!important;line-height:1.18!important}
+ .expense-details-table th:nth-child(1),.expense-details-table td:nth-child(1){width:7%}
+ .expense-details-table th:nth-child(2),.expense-details-table td:nth-child(2){width:10%}
+ .expense-details-table th:nth-child(3),.expense-details-table td:nth-child(3){width:11%}
+ .expense-details-table th:nth-child(4),.expense-details-table td:nth-child(4){width:10%}
+ .expense-details-table th:nth-child(5),.expense-details-table td:nth-child(5){width:17%}
+ .expense-details-table th:nth-child(6),.expense-details-table td:nth-child(6){width:9%}
+ .expense-details-table th:nth-child(7),.expense-details-table td:nth-child(7){width:9%}
+ .expense-details-table th:nth-child(8),.expense-details-table td:nth-child(8){width:9%}
+ .expense-details-table th:nth-child(9),.expense-details-table td:nth-child(9){width:10%}
+ .expense-details-table th:nth-child(10),.expense-details-table td:nth-child(10){width:8%}
 
  .notice{font-size:9.5pt!important;padding:3mm!important}
  .empty{font-size:10pt!important}
