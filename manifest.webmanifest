@@ -1,0 +1,24 @@
+{
+  "name": "شركة الأفواج | نظام إدارة الخزينة",
+  "short_name": "خزينة الأفواج",
+  "description": "نظام إدارة خزينة شركة الأفواج للمقاولات العامة",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "background_color": "#0b0d10",
+  "theme_color": "#0b0d10",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
