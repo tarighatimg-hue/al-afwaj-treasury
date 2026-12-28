@@ -284,6 +284,72 @@ tbody tr:hover td{background:#34252a}
  #app .pagehead h2,#app .panel h3,#app h4,
  #app .brand h1,#app .brand small{color:#111!important}
 }
+
+/* === AL-AFWAJ official industrial visual identity === */
+:root{
+ --black:#071321;--black2:#0b1b2e;--panel:#10243a;--panel2:#172e46;
+ --red:#c91f2d;--red2:#ef3340;--redDeep:#851722;
+ --silver:#f5f7fa;--muted:#b9c6d4;--line:#344a60;--gold:#e2b83f;
+}
+body{background:radial-gradient(ellipse at 50% -15%,#263e59 0%,#10243a 42%,#071321 100%);color:#f5f7fa}
+.top{background:linear-gradient(105deg,#071321 0%,#10243a 58%,#3b111a 100%);border-bottom:3px solid var(--red2)}
+.brand small{color:#f0c84f!important;font-weight:750!important;letter-spacing:.2px}
+.brand .mark{background:linear-gradient(145deg,#19334d,#071321)!important;border:1px solid var(--red2)!important}
+.industrial-banner{position:relative;isolation:isolate;min-height:190px;overflow:hidden;display:flex;align-items:center;padding:26px clamp(18px,4vw,54px);background:linear-gradient(105deg,#071321f2 0%,#102b46ed 48%,#161b25f0 100%);border-bottom:1px solid #d9ae3b66}
+.industrial-banner:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,transparent 0%,#07132144 45%,#071321aa 100%),repeating-linear-gradient(0deg,transparent 0 34px,#ffffff08 35px 36px),linear-gradient(135deg,#173958 0%,#0b1b2e 55%,#39151c 100%)}
+.banner-copy{position:relative;z-index:2;max-width:780px}
+.banner-copy>span{font-size:11px;font-weight:850;letter-spacing:2px;color:#e2b83f}
+.banner-copy h2{font-size:clamp(23px,3vw,36px);font-weight:900;color:#fff;margin:5px 0 4px}
+.banner-copy p{margin:0;color:#d5dfeb;font-size:14px}
+.banner-copy p b{display:block;color:#e2b83f;font-size:12px;letter-spacing:1.4px;direction:ltr;text-align:right;margin-top:3px}
+.banner-scene{position:absolute;inset:0 0 0 auto;width:54%;opacity:.62;pointer-events:none;overflow:hidden;z-index:1}
+.banner-scene:before{content:"";position:absolute;right:3%;bottom:0;width:46%;height:70%;background:linear-gradient(90deg,#203e59,#10243a);clip-path:polygon(8% 100%,8% 28%,20% 28%,20% 12%,38% 12%,38% 0,60% 0,60% 20%,82% 20%,82% 100%);border-top:3px solid #e2b83f}
+.building-shape{position:absolute;right:42%;bottom:0;width:20%;height:52%;border:3px solid #e2b83f;border-bottom:0;background:repeating-linear-gradient(90deg,transparent 0 22px,#ffffff42 23px 25px),repeating-linear-gradient(0deg,transparent 0 23px,#ffffff42 24px 26px)}
+.crane-line{position:absolute;right:14%;top:18%;width:36%;height:3px;background:#ef3340;transform:rotate(-8deg);transform-origin:right}
+.crane-line:before{content:"";position:absolute;right:5%;top:0;width:3px;height:125px;background:#ef3340;transform:rotate(8deg);transform-origin:top}
+.excavator-shape{position:absolute;right:60%;bottom:10%;width:95px;height:30px;border:4px solid #e2b83f;border-radius:18px;background:#c91f2d}
+.excavator-shape:before{content:"";position:absolute;width:55px;height:7px;right:24px;top:-26px;background:#e2b83f;transform:rotate(-34deg);transform-origin:right}
+.excavator-shape:after{content:"";position:absolute;width:20px;height:18px;right:-15px;top:-28px;border:4px solid #ef3340;border-left:0;border-bottom:0;transform:rotate(25deg)}
+.shell{display:block;min-height:calc(100vh - 290px);padding-bottom:100px}
+aside{position:fixed;z-index:50;bottom:0;left:0;right:0;padding:10px clamp(8px,3vw,28px) calc(10px + env(safe-area-inset-bottom));background:linear-gradient(180deg,#0b1b2ef5,#050d18);border-top:2px solid #d6aa37;border-left:0;box-shadow:0 -10px 30px #0009}
+.nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;max-width:1500px;margin:auto}
+.nav button{min-height:58px;text-align:center;display:flex;align-items:center;justify-content:center;padding:9px 7px;border:1px solid #496078;border-radius:10px;background:linear-gradient(145deg,#142b42,#091727);color:#e8edf4;font-size:clamp(11px,1.15vw,15px);font-weight:850;white-space:normal;line-height:1.5}
+.nav button.active{background:linear-gradient(145deg,#e2b83f,#bd8d25);border:1px solid #ffe28a;color:#111d2b;box-shadow:0 0 17px #e2b83f44}
+.nav button.balance-nav{border:2px solid #ef3340;box-shadow:inset 0 0 0 1px #ef334044,0 0 13px #ef334044;color:#fff}
+.nav button.balance-nav.active{background:linear-gradient(145deg,#c91f2d,#851722);color:#fff;border-color:#ff6470}
+main{padding:clamp(15px,2.5vw,32px);min-width:0}
+#dashboard>.pagehead{background:linear-gradient(105deg,#122b43,#0b1b2e 68%,#3c1720);border:1px solid #48617a;border-right:5px solid var(--red2)}
+.card{background:linear-gradient(145deg,#18344f,#0b1b2e);border:1px solid #405b75;border-top:3px solid var(--gold)}
+.card .v{color:#fff}
+.panel{background:linear-gradient(145deg,#142d46,#0a1a2c);border:1px solid #3d5872}
+th{background:linear-gradient(180deg,#24425e,#142b42);color:#fff}
+td{background:#10243a;color:#f0f4f8}
+tbody tr:nth-child(even) td{background:#142b42}
+tbody tr:hover td{background:#26394d}
+.field input,.field select,.field textarea,.chart-head select{background:#091827;border-color:#49617a;color:#fff}
+.field label{color:#f0d47a}
+.btn{background:linear-gradient(135deg,#e12a38,#9f1724);border-color:#ff5864}
+.btn.gold{background:linear-gradient(135deg,#f5d66f,#c49a32);border-color:#ffe28a;color:#172235}
+.notice{background:linear-gradient(100deg,#3d321b,#18283a);border-color:#a98734;color:#ffe7a1}
+#balance .card:first-child{border:2px solid var(--red2);box-shadow:0 0 22px #ef334033}
+@media(max-width:650px){
+ .industrial-banner{min-height:160px;padding:20px 17px}
+ .banner-scene{width:65%;opacity:.35}
+ .banner-copy h2{font-size:23px}
+ .banner-copy p{font-size:12px}
+ .nav{gap:5px}
+ .nav button{min-height:62px;padding:7px 3px;font-size:10px;border-radius:8px}
+ main{padding:13px 11px 24px}
+ .shell{padding-bottom:95px}
+}
+@media print{
+ aside{display:none!important}
+ .industrial-banner{min-height:auto;padding:8mm 0;background:#fff!important;border-bottom:2px solid #bd3439}
+ .industrial-banner:before,.banner-scene{display:none!important}
+ .banner-copy h2,.banner-copy p,.banner-copy>span{color:#172235!important}
+ .shell{padding:0!important}
+}
+
 </style>
 </head>
 <body>
@@ -342,12 +408,17 @@ tbody tr:hover td{background:#34252a}
  <circle cx="19" cy="117" r="5" fill="#101d30" stroke="#fff" stroke-width="2"/><circle cx="50" cy="117" r="5" fill="#101d30" stroke="#fff" stroke-width="2"/>
  <path d="M7 12H102" stroke="#bd3439" stroke-width="3" stroke-linecap="round"/>
  <path d="M94 12V19M89 19H99" stroke="#c8a45d" stroke-width="3"/>
- </svg></div><div><h1>شركة الأفواج للمقاولات العامة</h1><small>نظام إدارة خزينة الشركة</small></div></div><div class="actions header-actions"><span id="userName" class="status user-badge">المحاسب</span><button class="btn secondary logout-btn" id="logout">تسجيل الخروج</button></div></header>
+ </svg></div><div><h1>شركة الأفواج للمقاولات العامة</h1><small>بناء | تطوير | مستقبل أفضل</small></div></div><div class="actions header-actions"><span id="userName" class="status user-badge">المحاسب</span><button class="btn secondary logout-btn" id="logout">تسجيل الخروج</button></div></header>
+<section class="industrial-banner" aria-label="هوية شركة الأفواج">
+ <div class="banner-copy"><span>AL-AFWAJ GENERAL CONTRACTING</span><h2>بناء | تطوير | مستقبل أفضل</h2><p>نظام إدارة خزينة الشركة <b>TREASURY MANAGEMENT SYSTEM</b></p></div>
+ <div class="banner-scene" aria-hidden="true"><i class="crane-line"></i><i class="building-shape"></i><i class="excavator-shape"></i></div>
+</section>
 <div class="shell"><aside><nav class="nav" id="nav">
-<button class="active" data-page="dashboard">لوحة الخزينة</button>
-<button data-page="deposits">إيداعات الخزينة</button><button data-page="expenses">مصروفات الخزينة</button>
-<button data-page="balance">رصيد الخزينة الحالي</button><button data-page="ledger">سجل حركة الخزينة</button>
-<button data-page="expense-report">تقرير المصروفات</button><button data-page="financial-report">التقرير المالي</button>
+<button data-page="deposits">إيداعات الخزينة</button>
+<button data-page="expenses">مصروفات الخزينة</button>
+<button data-page="balance" class="balance-nav">رصيد الخزينة الحالي</button>
+<button data-page="ledger">سجل حركة الخزينة</button>
+<button data-page="financial-report">التقارير المالية</button>
 </nav></aside><main>
 <div class="pagehead"><div><h2 id="pageTitle">لوحة الخزينة</h2><div class="sub">إدارة ومتابعة العمليات المالية للشركة</div></div><div class="actions no-print"><button class="btn gold" onclick="window.print()">طباعة الصفحة</button></div></div>
 <section id="dashboard" class="page"><div class="pagehead" style="margin-bottom:12px"><div><h2 style="font-size:19px">ملخص الوضع المالي</h2><div class="sub">الإيداعات المحصّلة والمصروفات والأرصدة حسب كل عملة بصورة مستقلة</div></div></div><div class="cards" id="currencyCards"><div class="card"><div class="k">جاري تحميل بيانات الخزينة</div><div class="v">—</div></div></div><div class="panel"><div class="chart-head"><div><h3 style="margin:0">الحركة المالية خلال آخر 6 أشهر</h3><div class="sub">مقارنة الإيداعات المحصّلة بالمصروفات — دون خلط العملات</div></div><select id="dashboardChartCurrency" aria-label="اختر عملة الرسم البياني"></select></div><div class="chart-legend"><span><i class="legend-dot" style="background:#c8a45d"></i>الإيداعات المحصّلة</span><span><i class="legend-dot" style="background:#bd3439"></i>المصروفات</span></div><div id="dashboardChart"></div></div><div class="panel"><h3>آخر حركات الخزينة</h3><div id="recent"></div></div></section>
@@ -379,7 +450,7 @@ tbody tr:hover td{background:#34252a}
  <div class="panel"><h3>تقرير المصروفات</h3><div class="actions no-print"><label>من <input id="expenseReportFrom" type="date"></label><label>إلى <input id="expenseReportTo" type="date"></label><button class="btn secondary" id="runExpenseReport">عرض التقرير</button><button class="btn gold" onclick="window.print()">طباعة التقرير</button></div><div id="expenseReportSummary"></div><div id="expenseReportMonths"></div></div>
 </section>
 <section id="financial-report" class="page hidden">
- <div class="panel"><h3>التقرير المالي</h3><div class="actions no-print"><label>من <input id="financialReportFrom" type="date"></label><label>إلى <input id="financialReportTo" type="date"></label><button class="btn secondary" id="runFinancialReport">عرض التقرير</button><button class="btn gold" onclick="window.print()">طباعة التقرير</button></div><div id="financialReportSummary"></div><div id="financialReportMonths"></div></div>
+ <div class="panel"><h3>التقارير المالية</h3><div class="actions no-print"><label>من <input id="financialReportFrom" type="date"></label><label>إلى <input id="financialReportTo" type="date"></label><button class="btn secondary" id="runFinancialReport">عرض التقرير المالي</button><button class="btn secondary" id="showExpenseReport">تقرير المصروفات التفصيلي</button><button class="btn gold" onclick="window.print()">طباعة التقرير</button></div><div id="financialReportSummary"></div><div id="financialReportMonths"></div></div>
 </section>
 </main></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -597,6 +668,13 @@ $('loginForm').addEventListener('submit',async e=>{e.preventDefault();msg('جا�
 $('logout').onclick=async()=>{await db.auth.signOut();location.reload()};
 document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.querySelectorAll('.page').forEach(p=>p.classList.add('hidden'));$(b.dataset.page).classList.remove('hidden');$('pageTitle').textContent=b.textContent;if(b.dataset.page==='expense-report')renderExpenseReport();if(b.dataset.page==='financial-report')renderFinancialReport()});
 $('filterLedger').onclick=renderLedger;
+$('showExpenseReport')?.addEventListener('click',()=>{
+ document.querySelectorAll('#nav button').forEach(x=>x.classList.remove('active'));
+ document.querySelectorAll('.page').forEach(p=>p.classList.add('hidden'));
+ $('expense-report').classList.remove('hidden');
+ $('pageTitle').textContent='تقرير المصروفات';
+ renderExpenseReport();
+});
 $('dashboardChartCurrency')?.addEventListener('change',renderDashboardChart);
 $('runExpenseReport').addEventListener('click',e=>{
  e.preventDefault();
