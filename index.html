@@ -83,6 +83,12 @@ main{padding:28px;min-width:0}
 .count-stat{background:linear-gradient(145deg,#293746,#202a34);border-color:#53687c}
 .count-stat strong{color:#d8eaff}
 #currencyCards>.card>.v{color:var(--green)}
+#currencyCards>.treasury-balance-card{border-top-color:var(--red)}
+#currencyCards>.treasury-balance-card>.v{color:var(--green)}
+#currencyCards>.treasury-deposit-card{border-top-color:#65b98b}
+#currencyCards>.treasury-deposit-card>.v{color:#65d69a}
+#currencyCards>.treasury-expense-card{border-top-color:#e05b65}
+#currencyCards>.treasury-expense-card>.v{color:#ff7d86}
 
 /* Panels and chart */
 .panel{background:linear-gradient(145deg,#20262e 0%,#151a20 100%);color:#edf1f5;border:1px solid #3b454f;border-radius:15px;padding:21px;margin-top:19px;box-shadow:0 10px 27px #0004;overflow:auto}
@@ -442,7 +448,11 @@ function currencyTotals(code){
 }
 function renderBalances(){
  const b=balances();
- $('currencyCards').innerHTML=b.map(c=>{const t=currencyTotals(c.code);return '<div class="card"><div class="k">رصيد الخزينة الحالي</div><div class="v">'+money(t.balance)+'</div><div class="currency">'+c.code+' — '+c.name_ar+'</div><div class="currency-summary"><div class="mini-stat collected-stat"><span>الإيداعات المحصّلة</span><strong>'+money(t.collected)+'</strong></div><div class="mini-stat expense-stat"><span>المصروفات</span><strong>'+money(t.spent)+'</strong></div><div class="mini-stat pending-stat"><span>صكوك قيد التحصيل</span><strong>'+money(t.pending)+'</strong></div><div class="mini-stat count-stat"><span>عدد الحركات</span><strong>'+entries.filter(e=>e.currency_code===c.code&&!e.is_void).length+'</strong></div></div></div>'}).join('')||'<div class="empty">لا توجد عملات مفعّلة</div>';
+ const t=currencyTotals('LYD');
+ $('currencyCards').innerHTML=
+  '<div class="card treasury-balance-card"><div class="k">رصيد الخزينة الحالي</div><div class="v">'+money(t.balance)+'</div><div class="currency">LYD — دينار ليبي</div></div>'+
+  '<div class="card treasury-deposit-card"><div class="k">الإيداعات المحصّلة</div><div class="v">'+money(t.collected)+'</div><div class="currency">LYD — دينار ليبي</div></div>'+
+  '<div class="card treasury-expense-card"><div class="k">المصروفات</div><div class="v">'+money(t.spent)+'</div><div class="currency">LYD — دينار ليبي</div></div>';
  $('balanceTable').innerHTML='<table><thead><tr><th>العملة</th><th>الإيداعات المحصّلة</th><th>المصروفات</th><th>الصكوك قيد التحصيل</th><th>الرصيد المتاح</th></tr></thead><tbody>'+b.map(c=>{const t=currencyTotals(c.code);return '<tr><td>'+c.code+' — '+c.name_ar+'</td><td>'+money(t.collected)+'</td><td>'+money(t.spent)+'</td><td>'+money(t.pending)+'</td><td>'+money(t.balance)+'</td></tr>'}).join('')+'</tbody></table>';
  const select=$('dashboardChartCurrency');if(select){const prior=select.value;select.innerHTML=currencies.map(c=>'<option value="'+c.code+'">'+c.code+' — '+c.name_ar+'</option>').join('');select.value=currencies.some(c=>c.code===prior)?prior:(currencies.some(c=>c.code==='LYD')?'LYD':currencies[0]?.code||'');renderDashboardChart()}
 }
