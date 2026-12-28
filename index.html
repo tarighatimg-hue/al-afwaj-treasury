@@ -661,10 +661,11 @@ $('expenseForm').addEventListener('submit',async e=>{
   });
   if(error)throw error;
   const saved=Array.isArray(data)?data[0]:data;
-  status.textContent='تم حفظ المصروف بنجاح. رقم المستند: '+(saved?.document_no??'—');
   form.reset();
   form.elements.entry_date.value=new Date(Date.now()+7200000).toISOString().slice(0,10);
   await loadEntries();
+  const remainingBalance=currencyTotals('LYD').balance;
+  status.textContent='تم حفظ المصروف بنجاح. رقم المستند: '+(saved?.document_no??'—')+' | صافي رصيد الخزينة المتبقي: '+money(remainingBalance)+' LYD — دينار ليبي.';
  }catch(err){
   status.textContent='لم يتم حفظ المصروف: '+(err.message||'حدث خطأ غير متوقع');
  }finally{
