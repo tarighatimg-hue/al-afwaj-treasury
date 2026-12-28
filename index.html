@@ -487,7 +487,7 @@ function arabicIntegerWords(value){
 }
 function amountInWords(amount,code){
  const whole=Math.floor(Number(amount)||0),fraction=Math.round(((Number(amount)||0)-whole)*100);
- const names={LYD:['دينار ليبي','درهم'],USD:['دولار أمريكي','سنت'],EUR:['يورو','سنت']};const unit=names[code]||[code,'جزء من العملة'];
+ const names={LYD:['دينار ليبي','درهم']};const unit=names[code]||[code,'جزء من العملة'];
  return 'فقط '+arabicIntegerWords(whole)+' '+unit[0]+(fraction?' و'+arabicIntegerWords(fraction)+' '+unit[1]:'')+' لا غير';
 }
 function printVoucher(documentNo){
