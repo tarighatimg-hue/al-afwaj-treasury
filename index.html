@@ -370,7 +370,7 @@ tbody tr:hover td{background:#34252a}
 <div class="field"><label>المستفيد</label><input name="beneficiary" required></div>
 <div class="field"><label>سبب الصرف / البيان</label><input name="description" required></div>
 <div class="field"><label>بند المصروف</label><input name="expense_category"></div>
-<div class="field"><label>المنطقة / موقع العمل</label><select name="project_id" id="expenseProject"><option value="">اختر المشروع أو موقع العمل</option></select></div>
+<div class="field"><label>المشروع (اختياري)</label><input name="project_name" id="expenseProject" list="expenseProjectsList" placeholder="اكتب اسم المشروع أو اختر من القائمة" autocomplete="off"><datalist id="expenseProjectsList"></datalist></div>
 <div class="field"><label>التاريخ</label><input name="entry_date" type="date" required></div>
 <div class="field"><label>المبلغ</label><input name="amount" type="number" min="0.01" step="0.01" required></div>
 <div class="field"><label>العملة</label><input value="دينار ليبي (LYD)" readonly></div>
@@ -409,12 +409,12 @@ async function loadCurrencies(){
  document.querySelectorAll('.currencySelect').forEach(s=>s.innerHTML=currencies.map(c=>'<option value="'+c.code+'">'+c.code+' — '+c.name_ar+'</option>').join(''));
 }
 async function loadProjects(){
- const select=$('expenseProject');
- if(!select)return;
+ const list=$('expenseProjectsList');
+ if(!list)return;
  const {data,error}=await db.from('projects').select('id,name,location').eq('is_active',true).order('name');
  if(error){console.warn('تعذر تحميل المشاريع:',error.message);return}
  projects=data||[];
- select.innerHTML='<option value="">بدون تحديد مشروع</option>'+projects.map(p=>'<option value="'+p.id+'">'+escapeHtml(p.name)+'</option>').join('');
+ list.innerHTML=projects.map(p=>'<option value="'+escapeHtml(p.name)+'"></option>').join('');
 }
 let entries=[];
 async function loadEntries(){
@@ -633,10 +633,24 @@ $('expenseForm').addEventListener('submit',async e=>{
  if(!v.beneficiary.trim()||!v.description.trim()){status.textContent='أكمل اسم المستفيد وسبب الصرف.';return}
  button.disabled=true;button.textContent='جارٍ حفظ المصروف...';status.textContent='';
  try{
+  const projectName=(v.project_name||'').trim();
+  let projectId=null;
+  if(projectName){
+   let project=projects.find(p=>p.name.trim().toLowerCase()===projectName.toLowerCase());
+   if(!project){
+    const {data:createdProject,error:projectError}=await db.from('projects').insert({name:projectName,is_active:true}).select('id,name,location').single();
+    if(projectError)throw new Error('تعذر إضافة المشروع: '+projectError.message);
+    project=createdProject;
+    projects.push(project);
+    const list=$('expenseProjectsList');
+    if(list)list.innerHTML=projects.map(p=>'<option value="'+escapeHtml(p.name)+'"></option>').join('');
+   }
+   projectId=project.id;
+  }
   const {data,error}=await db.rpc('create_treasury_expense',{
    p_beneficiary:v.beneficiary.trim(),
    p_expense_category:v.expense_category.trim()||null,
-   p_project_id:v.project_id||null,
+   p_project_id:projectId,
    p_invoice_no:null,
    p_entry_date:v.entry_date,
    p_amount:amount,
