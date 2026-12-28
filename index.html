@@ -364,13 +364,11 @@ tbody tr:hover td{background:#34252a}
 <div class="field"><label>المستفيد</label><input name="beneficiary" required></div>
 <div class="field"><label>سبب الصرف / البيان</label><input name="description" required></div>
 <div class="field"><label>بند المصروف</label><input name="expense_category"></div>
-<div class="field"><label>المشروع / موقع العمل</label><select name="project_id" id="expenseProject"><option value="">بدون تحديد مشروع</option></select></div>
-<div class="field"><label>رقم الفاتورة / الإيصال</label><input name="invoice_no"></div>
+<div class="field"><label>المنطقة / موقع العمل</label><select name="project_id" id="expenseProject"><option value="">اختر المشروع أو موقع العمل</option></select></div>
 <div class="field"><label>التاريخ</label><input name="entry_date" type="date" required></div>
 <div class="field"><label>المبلغ</label><input name="amount" type="number" min="0.01" step="0.01" required></div>
-<div class="field"><label>العملة</label><select name="currency_code" class="currencySelect" required></select></div>
-<div class="field"><label>طريقة الدفع</label><select name="payment_method" required><option value="cash">نقدي</option><option value="bank_transfer">تحويل مصرفي</option><option value="cheque">صك</option></select></div>
-<div class="field"><label>رقم الحوالة / الصك</label><input name="reference_no"></div>
+<div class="field"><label>العملة</label><input value="دينار ليبي (LYD)" readonly></div>
+<div class="field"><label>طريقة الدفع</label><input value="نقدي" readonly></div>
 <div class="wide"><button class="btn" id="saveExpenseButton" type="submit">حفظ المصروف</button><div id="expenseMsg" class="sub" role="status" style="margin-top:10px"></div></div>
 </form></div></section>
 <section id="balance" class="page hidden"><div class="panel"><h3>رصيد الخزينة الحالي</h3><div id="balanceTable"></div></div></section>
@@ -500,7 +498,7 @@ function printVoucher(documentNo){
  const method={cash:'نقدي',bank_transfer:'تحويل مصرفي',cheque:'صك'}[e.payment_method]||e.payment_method||'—';
  const project=projects.find(p=>p.id===e.project_id)||null;
  const status=e.is_void?'ملغى':(e.payment_method==='cheque'?(e.cheque_status==='cleared'?'تم تحصيل الصك':'قيد التحصيل'):'معتمد');
- const rows=isDeposit?[['استلمنا من',person],['تاريخ القبض',e.entry_date],['طريقة الاستلام',method],['رقم الصك / الحوالة',e.reference_no||'—'],['البيان',e.description||'—']]:[['يصرف إلى',person],['تاريخ الصرف',e.entry_date],['بند المصروف',e.expense_category||'—'],['المشروع',project?.name||'—'],['المنطقة / موقع العمل',project?.location||'—'],['رقم الفاتورة / الإيصال',e.invoice_no||'—'],['طريقة الدفع',method],['رقم الصك / الحوالة',e.reference_no||'—'],['البيان / سبب الصرف',e.description||'—']];
+ const rows=isDeposit?[['استلمنا من',person],['تاريخ القبض',e.entry_date],['طريقة الاستلام',method],['رقم الصك / الحوالة',e.reference_no||'—'],['البيان',e.description||'—']]:[['يصرف إلى',person],['تاريخ الصرف',e.entry_date],['بند المصروف',e.expense_category||'—'],['المشروع',project?.name||'—'],['المنطقة / موقع العمل',project?.location||'—'],['طريقة الدفع','نقدي'],['البيان / سبب الصرف',e.description||'—']];
  const w=window.open('','_blank','width=900,height=760');
  if(!w){alert('المتصفح منع نافذة الطباعة. اسمح بالنوافذ المنبثقة لهذا الموقع ثم أعد المحاولة.');return}
  const detailRows=rows.map(([k,v])=>'<div class="detail"><b>'+escapeHtml(k)+'</b><span>'+escapeHtml(v)+'</span></div>').join('');
@@ -629,12 +627,12 @@ $('expenseForm').addEventListener('submit',async e=>{
    p_beneficiary:v.beneficiary.trim(),
    p_expense_category:v.expense_category.trim()||null,
    p_project_id:v.project_id||null,
-   p_invoice_no:v.invoice_no.trim()||null,
+   p_invoice_no:null,
    p_entry_date:v.entry_date,
    p_amount:amount,
-   p_currency_code:v.currency_code,
-   p_payment_method:v.payment_method,
-   p_reference_no:v.reference_no.trim()||null,
+   p_currency_code:'LYD',
+   p_payment_method:'cash',
+   p_reference_no:null,
    p_description:v.description.trim()
   });
   if(error)throw error;
