@@ -1,7 +1,11 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="خزينة الأفواج">
 <title>شركة الأفواج | نظام إدارة خزينة الشركة</title>
 <meta name="theme-color" content="#0b0d10">
 <meta name="description" content="نظام إدارة خزينة شركة الأفواج للمقاولات العامة">
@@ -291,6 +295,60 @@ tbody tr:hover td{background:#34252a}
  #app .pagehead h2,#app .panel h3,#app h4,
  #app .brand h1,#app .brand small{color:#111!important}
 }
+
+/* Mobile app finishing: safe areas, compact controls and touch-friendly navigation */
+@media screen and (max-width: 700px){
+ html,body{width:100%;max-width:100%;overflow-x:hidden}
+ body{min-height:100dvh}
+ #app{min-height:100dvh}
+ .top{padding-top:calc(12px + env(safe-area-inset-top));padding-left:14px;padding-right:14px}
+ .shell{display:block;min-height:calc(100dvh - 80px)}
+ aside{padding:8px 9px;position:sticky;top:0;z-index:20;background:#11161c}
+ .nav{display:flex;gap:7px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;padding:2px 0 5px}
+ .nav button{min-height:42px;padding:9px 12px;font-size:13px;flex:0 0 auto}
+ main{width:100%;min-width:0;padding:12px 10px calc(18px + env(safe-area-inset-bottom))}
+ .pagehead{gap:10px;margin-bottom:13px}
+ .pagehead h2,#pageTitle{font-size:19px;line-height:1.5}
+ .pagehead>.actions{width:100%;flex-wrap:wrap}
+ .pagehead>.actions .btn{min-width:0;flex:1 1 130px}
+ .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .card{padding:13px 11px;border-radius:12px}
+ .card .k{font-size:12px}
+ .card .v{font-size:clamp(18px,5vw,24px);overflow-wrap:anywhere}
+ .card .currency{font-size:11px}
+ .panel{padding:12px;margin-top:12px;border-radius:12px;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+ .panel h3{font-size:17px}
+ .form-grid{grid-template-columns:minmax(0,1fr);gap:0}
+ .field{margin:9px 0;min-width:0}
+ .field label{font-size:14px}
+ .field input,.field select,.field textarea{min-height:46px;font-size:16px;padding:10px 11px}
+ .actions{gap:7px}
+ .actions .btn,.btn{min-height:44px}
+ .actions .btn{flex:1 1 125px;padding:10px 11px;font-size:13px}
+ .currency-summary{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .mini-stat{padding:9px}
+ .mini-stat span{font-size:11px}
+ .mini-stat strong{font-size:16px;overflow-wrap:anywhere}
+ .chart-head{align-items:stretch}
+ .chart-head select{width:100%}
+ .bar-chart{min-width:0;gap:3px}
+ table{min-width:620px}
+ .panel table{margin-bottom:3px}
+ input,select,textarea,button{max-width:100%}
+}
+@media screen and (max-width: 380px){
+ .cards{grid-template-columns:1fr}
+ .brand h1{font-size:16px}
+ .brand .mark{width:43px;height:43px;flex-basis:43px}
+ .header-actions{gap:7px}
+ .user-badge{font-size:12px;padding:7px 9px}
+ .logout-btn{padding:8px 11px;font-size:12px}
+ .currency-summary{grid-template-columns:1fr 1fr}
+}
+@media (display-mode: standalone){
+ body{padding-bottom:env(safe-area-inset-bottom)}
+}
+
 </style>
 </head>
 <body>
